@@ -247,7 +247,7 @@
     var pn = $('panel'); pn.innerHTML = '';
     if (!sel) {
       pn.appendChild(el('h2', null, 'Choose a square'));
-      pn.appendChild(el('p', { 'class': 'def' }, 'Each row is one of the 17 STEMEd+ disciplines and each column one of 6 topics. Pick a square, a row name, or a column name to list what is in it. Use Show to choose which boards count.'));
+      pn.appendChild(el('p', { 'class': 'def' }, 'Each row is one of the 17 STEMEd+ disciplines and each column one of 4 topics. Pick a square, a row name, or a column name to list what is in it. Use Show to choose which boards count.'));
       var tot = shown().length; pn.appendChild(el('p', null, tot + ' listings are in the Atlas today.'));
       return;
     }

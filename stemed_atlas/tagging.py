@@ -33,6 +33,18 @@ def _discipline_rules() -> list:
 
 
 @lru_cache(maxsize=None)
+def _learning_rule() -> tuple:
+    rule = json.loads((ROOT / "stemedplus_topics.json").read_text(encoding="utf-8")).get("student_learning") or {}
+    words = re.compile(r"\b(?:" + rule["match"]["terms"] + r")\b", re.I) if rule.get("match") else None
+    return words, rule.get("categories") or {}
+
+
+def _by_category(categories: dict, cats: dict) -> bool:
+    return any(key in categories and (key == "grad_programs" or set(categories[key]) & set(values))
+               for key, values in cats.items())
+
+
+@lru_cache(maxsize=None)
 def _topic_rules() -> list:
     return [(t["id"], re.compile(r"\b(?:" + t["match"]["terms"] + r")\b", re.I), t["categories"]) for t in topics()]
 
@@ -47,13 +59,17 @@ def discipline_labels_for(text: str) -> list:
 
 
 def topic_ids_for(text: str = "", categories: dict = None) -> list:
-    """Topics for an item: from its board categories ({"funding.kinds": [...]}) or, failing those, its words."""
+    """Topics for an item: from its board categories ({"funding.kinds": [...]}) or its words.
+
+    Student learning is placed by setting: an item about student learning that has neither Formal nor
+    Informal education already goes to Formal education (Informal when it matches Informal's words)."""
     categories = categories or {}
     out = []
     for tid, words, cats in _topic_rules():
-        by_category = any(
-            key in categories and (key == "grad_programs" or set(categories[key]) & set(values))
-            for key, values in cats.items())
-        if by_category or (text and words.search(text)):
+        if _by_category(categories, cats) or (text and words.search(text)):
             out.append(tid)
+    words, cats = _learning_rule()
+    about_learning = _by_category(categories, cats) or bool(text and words and words.search(text))
+    if about_learning and "formal_education" not in out and "informal_education" not in out:
+        out.insert(0, "formal_education")
     return out

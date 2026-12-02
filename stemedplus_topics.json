@@ -1,9 +1,30 @@
 {
- "version": 1,
+ "version": 2,
  "title": "STEMEd+ Commons topics",
- "description": "The six topics used across STEMEd+ Commons (with the 17 shared disciplines in stemedplus_disciplines.json): what an item is about, across disciplines. An item can have several topics or none.",
+ "description": "The four topics used across STEMEd+ Commons (with the 17 shared disciplines in stemedplus_disciplines.json): what an item is about, across disciplines. An item can have several topics or none.",
  "how_to_match": "An item gets a topic when (1) one of its board categories is listed under the topic's 'categories' (for example a Funding opportunity whose kinds include 'Outreach and informal learning'), or (2) its text matches the topic's 'terms' as whole words, ignoring case. Text is the item's title and summary (not eligibility, which lists institution types), people's academic interests, and Library deposits' titles, subjects, and keywords. Professional Development and Jobs use their own audience categories only, since their descriptions mention courses and schools whatever the setting. Items that match nothing are 'Other'.",
  "levels_note": "Levels and settings (K-12, two-year colleges, undergraduate, graduate, informal) are a separate filter, not topics.",
+ "student_learning": {
+  "categories": {
+   "digest.keywords": [
+    "Conceptual understanding",
+    "Climate change conceptual understanding",
+    "Problem solving",
+    "Scientific reasoning",
+    "Quantitative reasoning",
+    "Critical thinking",
+    "Self-regulated learning",
+    "Study and learning strategies",
+    "Engagement",
+    "Understanding of the nature of science",
+    "Beliefs about the discipline and learning it"
+   ]
+  },
+  "match": {
+   "terms": "student learning|learning (?:outcomes?|gains?|progressions?|trajector(?:y|ies))|conceptual (?:understanding|change|knowledge)|misconceptions?|alternative conceptions?|(?:scientific|quantitative|mathematical|spatial|model-based) reasoning|problem[- ]solving|critical thinking|metacogniti(?:on|ve)|self[- ]regulated learning|learning strategies|study strategies|student engagement|sense[- ]making|knowledge integration",
+   "note": "Student learning is not a topic of its own: it is placed by where the learning happens. An item that matches these words or keywords goes to Informal education when it also matches Informal education, and to Formal education otherwise."
+  }
+ },
  "topics": [
   {
    "id": "formal_education",
@@ -87,35 +108,18 @@
    }
   },
   {
-   "id": "student_learning",
-   "label": "Student learning",
-   "definition": "What and how students learn: conceptual understanding and change, reasoning, problem solving, critical thinking, engagement, metacognition and learning strategies, and learning progressions, in any setting.",
+   "id": "identity_equity_belonging",
+   "label": "Identity, equity, and belonging",
+   "definition": "Who takes part in STEM and education, on what terms, and how they see themselves there: identity, motivation, interest, self-efficacy, attitudes, sense of belonging, and persistence; equity, inclusion, and access; broadening participation of groups underrepresented in STEM; minority-serving institutions; disability and accessibility; culturally relevant teaching; and justice in STEM.",
    "categories": {
+    "funding.kinds": [
+     "Broadening participation"
+    ],
+    "awards.recognizes": [
+     "Broadening participation"
+    ],
     "digest.keywords": [
-     "Conceptual understanding",
-     "Climate change conceptual understanding",
-     "Problem solving",
-     "Scientific reasoning",
-     "Quantitative reasoning",
-     "Critical thinking",
-     "Self-regulated learning",
-     "Study and learning strategies",
-     "Engagement",
-     "Understanding of the nature of science",
-     "Beliefs about the discipline and learning it"
-    ]
-   },
-   "match": {
-    "terms": "student learning|learning (?:outcomes?|gains?|progressions?|trajector(?:y|ies))|conceptual (?:understanding|change|knowledge)|misconceptions?|alternative conceptions?|(?:scientific|quantitative|mathematical|spatial|model-based) reasoning|problem[- ]solving|critical thinking|metacogniti(?:on|ve)|self[- ]regulated learning|learning strategies|study strategies|student engagement|sense[- ]making|knowledge integration",
-    "note": "How learning is designed and supported in general is the Learning Science discipline; this topic is about students' learning itself."
-   }
-  },
-  {
-   "id": "identity_motivation_belonging",
-   "label": "Identity, motivation, and belonging",
-   "definition": "How learners and educators see themselves and feel about a field: identity, motivation, interest, self-efficacy, attitudes, mindsets, anxiety, sense of belonging, persistence, and career aspirations.",
-   "categories": {
-    "digest.keywords": [
+     "Perceived stereotypes and climate",
      "Self-efficacy",
      "Interest",
      "Task value",
@@ -131,28 +135,8 @@
     ]
    },
    "match": {
-    "terms": "(?:science|stem|disciplinary|professional|teacher|engineering|math(?:ematics)?|physics|chemistry|geoscience|scientist|researcher|student) identit(?:y|ies)|identity development|motivation(?:al)?|sense of belonging|belonging|self[- ]efficacy|(?:student|science|stem) interest|interest in (?:science|stem|math\\w*|engineering|computing)|attitudes? (?:toward|towards|about)|mindsets?|(?:math|science|test|statistics) anxiety|persistence|science capital|career aspirations?|(?:student|teacher) retention",
-    "note": "'Identity' alone is not matched because it also means identity management and brand identity; it needs a field or person before it."
-   }
-  },
-  {
-   "id": "equity_broadening_participation",
-   "label": "Equity and broadening participation",
-   "definition": "Who gets to take part in STEM and education, and on what terms: equity, inclusion, and access; broadening participation of groups underrepresented in STEM; minority-serving institutions; disability and accessibility; culturally relevant teaching; and justice in STEM.",
-   "categories": {
-    "funding.kinds": [
-     "Broadening participation"
-    ],
-    "awards.recognizes": [
-     "Broadening participation"
-    ],
-    "digest.keywords": [
-     "Perceived stereotypes and climate"
-    ]
-   },
-   "match": {
-    "terms": "equit(?:y|able)|inclusi(?:on|ve)(?: excellence| teaching| pedagogy)?|broadening participation|underrepresent\\w*|under-represent\\w*|minoritized|marginali[sz]ed|first[- ]generation|low[- ]income|minority[- ]serving|hispanic[- ]serving|hbcus?|historically black|tribal colleges?|indigenous|native american|disabilit(?:y|ies)|accessib(?:le|ility)|anti[- ]?racis(?:m|t)|racism|racial|culturally (?:relevant|responsive|sustaining)|social justice|environmental justice|women in (?:stem|science|engineering|computing|physics|math\\w*)|gender (?:gap|equity|differences)|lgbtq\\+?|dei",
-    "note": "Jobs are matched on their title and summary only, never their full ad, because nearly every ad ends with an equal opportunity statement about diversity and disability."
+    "terms": "(?:science|stem|disciplinary|professional|teacher|engineering|math(?:ematics)?|physics|chemistry|geoscience|scientist|researcher|student) identit(?:y|ies)|identity development|motivation(?:al)?|sense of belonging|belonging|self[- ]efficacy|(?:student|science|stem) interest|interest in (?:science|stem|math\\w*|engineering|computing)|attitudes? (?:toward|towards|about)|mindsets?|(?:math|science|test|statistics) anxiety|persistence|science capital|career aspirations?|(?:student|teacher) retention|equit(?:y|able)|inclusi(?:on|ve)(?: excellence| teaching| pedagogy)?|broadening participation|underrepresent\\w*|under-represent\\w*|minoritized|marginali[sz]ed|first[- ]generation|low[- ]income|minority[- ]serving|hispanic[- ]serving|hbcus?|historically black|tribal colleges?|indigenous|native american|disabilit(?:y|ies)|accessib(?:le|ility)|anti[- ]?racis(?:m|t)|racism|racial|culturally (?:relevant|responsive|sustaining)|social justice|environmental justice|women in (?:stem|science|engineering|computing|physics|math\\w*)|gender (?:gap|equity|differences)|lgbtq\\+?|dei",
+    "note": "Merges the former topics Identity, motivation, and belonging and Equity and broadening participation. 'Identity' alone is not matched because it also means identity management and brand identity; it needs a field or person before it. Jobs are matched on their audience categories only, because nearly every ad ends with an equal opportunity statement."
    }
   },
   {
