@@ -4,7 +4,7 @@ Everything on STEMEd+ Commons in one view, by discipline and topic:
 **https://stemedplus.github.io/stemed-atlas/**
 
 Every day the Atlas reads the data each STEMEd+ board already publishes, tags every listing with the
-17 shared STEMEd+ disciplines and the 6 STEMEd+ topics, and shows them as a grid (disciplines × topics) and a
+17 shared STEMEd+ disciplines and the 4 STEMEd+ topics, and shows them as a grid (disciplines × topics) and a
 map. Picking a square, a discipline, or a topic lists the people and resources in it, each linking to its own page.
 
 ## What it reads
@@ -28,9 +28,11 @@ Listings with no discipline, or tagged for all fields, sit in the **Across field
 
 - `stemedplus_disciplines.json`: the 17 disciplines every STEMEd+ board shares (a copy; the boards keep it
   in step). Its matching words tag people.
-- `stemedplus_topics.json`: the 6 topics (Formal education; Informal education; Student learning; Identity,
-  motivation, and belonging; Equity and broadening participation; Assessment, evaluation, and education
-  research). Each lists the board categories that count toward it and its matching words.
+- `stemedplus_topics.json`: the 4 topics (Formal education; Informal education; Identity, equity, and
+  belonging; Assessment, evaluation, and education research). Each lists the board categories that count
+  toward it and its matching words. Student learning is not a topic of its own: its words and keywords
+  (`student_learning`) place a listing in Informal education when it matches Informal's words, and in
+  Formal education otherwise.
 
 To change what counts, edit those files and run the tests.
 
