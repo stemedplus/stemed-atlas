@@ -1,0 +1,17 @@
+{
+ "items": [
+  {
+   "title": "Teaching award",
+   "url": "https://a.example/1",
+   "deadline": "2027-04-01",
+   "sponsor": "NABT",
+   "summary": "For teachers",
+   "disciplines": [
+    "Bioscience"
+   ],
+   "recognizes": [
+    "Teaching"
+   ]
+  }
+ ]
+}

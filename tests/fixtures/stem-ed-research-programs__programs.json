@@ -1,0 +1,18 @@
+{
+ "disciplines": {
+  "chemistry": "Chemistry"
+ },
+ "programs": [
+  {
+   "institution": "Purdue University",
+   "home_department": "Department of Chemistry",
+   "url": "https://g.example/1",
+   "degree_types": [
+    "PhD"
+   ],
+   "disciplines": [
+    "chemistry"
+   ]
+  }
+ ]
+}

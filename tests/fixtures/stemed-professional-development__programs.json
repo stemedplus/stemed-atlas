@@ -1,0 +1,20 @@
+{
+ "programs": [
+  {
+   "name": "Earth to Sky",
+   "url": "https://pd.example/1",
+   "next": "2027-03-01",
+   "providers": [
+    {
+     "name": "NASA"
+    }
+   ],
+   "disciplines": [
+    "Earth Science"
+   ],
+   "audiences": [
+    "Informal educators"
+   ]
+  }
+ ]
+}

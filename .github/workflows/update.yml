@@ -1,0 +1,62 @@
+name: Update and publish
+
+# Every day: read every STEMEd+ board's published data, tag each listing with the shared disciplines and
+# topics, and publish the Atlas page and atlas.json to GitHub Pages.
+# Turn on once: Settings -> Pages -> Source: GitHub Actions. On a free plan the repository must be public.
+
+on:
+  schedule:
+    - cron: "41 11 * * *"     # after the boards' own daily updates
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Refresh the shared STEMEd+ look
+        continue-on-error: true
+        run: |
+          git clone --depth 1 https://github.com/stemedplus/stemedplus-theme.git "$RUNNER_TEMP/stemedplus-theme"
+          python "$RUNNER_TEMP/stemedplus-theme/apply.py" .
+      - name: Build the Atlas
+        run: python -m stemed_atlas --out output
+      - name: Keep the page as a download
+        uses: actions/upload-artifact@v5
+        with:
+          name: stemed-atlas-page
+          path: output
+          retention-days: 14
+      - name: Prepare the page for GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: output
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
