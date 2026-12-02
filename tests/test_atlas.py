@@ -22,7 +22,7 @@ class TaggingTests(unittest.TestCase):
 
     def test_topics_from_words(self):
         tags = tagging.topic_ids_for("Science identity; qualitative coding")
-        self.assertIn("identity_motivation_belonging", tags)
+        self.assertIn("identity_equity_belonging", tags)
         self.assertIn("assessment_evaluation_research", tags)
 
     def test_loose_words_do_not_count(self):
@@ -31,8 +31,14 @@ class TaggingTests(unittest.TestCase):
     def test_both_rule_files_are_valid(self):
         self.assertEqual(len(tagging.disciplines()), 17)
         self.assertEqual([t["label"] for t in tagging.topics()], [
-            "Formal education", "Informal education", "Student learning", "Identity, motivation, and belonging",
-            "Equity and broadening participation", "Assessment, evaluation, and education research"])
+            "Formal education", "Informal education", "Identity, equity, and belonging",
+            "Assessment, evaluation, and education research"])
+
+    def test_student_learning_goes_where_the_learning_happens(self):
+        self.assertEqual(tagging.topic_ids_for("Conceptual change in undergraduate chemistry"), ["formal_education"])
+        self.assertEqual(tagging.topic_ids_for("Misconceptions about tides"), ["formal_education"])      # no setting named
+        self.assertEqual(tagging.topic_ids_for("Visitors' conceptual understanding at a science museum"), ["informal_education"])
+        self.assertEqual(tagging.topic_ids_for("", {"digest.keywords": ["Problem solving"]}), ["formal_education"])
 
 
 class BuildTests(unittest.TestCase):
@@ -50,12 +56,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual([p["t"] for p in self.by["people"]], ["Ana Geo", "Ben Lit"])
         ana = self.by["people"][0]
         self.assertEqual(ana["d"], ["Earth Science"])
-        self.assertIn("identity_motivation_belonging", ana["p"])
+        self.assertIn("identity_equity_belonging", ana["p"])
 
     def test_library_and_recent_articles(self):
         self.assertEqual([i["t"] for i in self.by["library"]], ["Yucca moth plates", "Concept inventory for introductory chemistry"])
         self.assertEqual([i["t"] for i in self.by["articles"]], ["Self-efficacy in physics labs"])   # the 2025 one is too old
-        self.assertIn("identity_motivation_belonging", self.by["articles"][0]["p"])
+        self.assertIn("identity_equity_belonging", self.by["articles"][0]["p"])
 
     def test_library_has_every_deposit_however_old(self):
         moth, old = self.by["library"]
@@ -63,7 +69,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(old["d"], ["Chemistry"])
         self.assertIn("assessment_evaluation_research", old["p"])
         self.assertEqual(moth["d"], ["Bioscience"])                   # from its subcollection
-        self.assertIn("identity_motivation_belonging", moth["p"])     # the Digest's keyword (Self-efficacy) is kept
+        self.assertIn("identity_equity_belonging", moth["p"])     # the Digest's keyword (Self-efficacy) is kept
 
     def test_sites(self):
         sites = {i["t"]: i for i in self.by["sites"]}
@@ -95,7 +101,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(self.by["pd"][0]["p"], ["informal_education"])          # Earth to Sky: informal only
         self.assertTrue(self.by["funding"][0]["a"])
         self.assertEqual(self.by["grad"][0]["d"], ["Chemistry"])
-        self.assertIn("equity_broadening_participation", self.by["conferences"][0]["p"])
+        self.assertIn("identity_equity_belonging", self.by["conferences"][0]["p"])
 
     def test_a_board_that_fails_keeps_its_last_items(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -115,7 +121,7 @@ class BuildTests(unittest.TestCase):
             self.assertTrue((Path(tmp) / "index.html").exists())
             saved = json.loads((Path(tmp) / "atlas.json").read_text())
             self.assertEqual(len(saved["items"]), len(data["items"]))
-            self.assertEqual(len(saved["topics"]), 6)
+            self.assertEqual(len(saved["topics"]), 4)
             self.assertEqual(len(saved["disciplines"]), 17)
 
 

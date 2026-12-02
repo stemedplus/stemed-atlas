@@ -86,7 +86,7 @@ def gather(from_dir=None, today: dt.date = None) -> tuple:
 def atlas(items: list, status: list, now: dt.datetime = None) -> dict:
     now = now or dt.datetime.now(dt.timezone.utc)
     return {
-        "about": "STEMEd+ Atlas: listings from every STEMEd+ board, by the 17 shared disciplines and 6 topics. "
+        "about": "STEMEd+ Atlas: listings from every STEMEd+ board, by the 17 shared disciplines and 4 topics. "
                  "Updated daily. Each item links to its own page.",
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "page": SITE_URL,
