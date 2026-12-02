@@ -80,6 +80,15 @@ class BuildTests(unittest.TestCase):
         got = sources.sites(lambda u: blogs if "buddypress" in u else [])
         self.assertEqual(got[0]["d"], ["Earth Science"])
 
+    def test_skipped_sites(self):
+        from stemed_atlas import sources
+        blogs = [{"name": n, "permalink": u, "description": {"raw": ""}, "last_activity": "2026-05-11T00:00:00"}
+                 for n, u in [("Showcase of Possibilities", "https://stemedplusshowcase.stemedplus.org/"),
+                              ("STEMEd+ Commons", "https://stemeducationplus.stemedplus.org/"),
+                              ("DBER Alliance", "https://dberalliance.stemedplus.org/")]]
+        got = sources.sites(lambda u: blogs if "buddypress" in u else [])
+        self.assertEqual([g["t"] for g in got], ["DBER Alliance"])
+
     def test_board_tags_are_kept(self):
         self.assertEqual(self.by["jobs"][0]["d"], ["Chemistry"])
         self.assertEqual(self.by["jobs"][0]["p"], ["formal_education"])

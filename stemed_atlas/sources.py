@@ -41,6 +41,8 @@ SUBCOLLECTION_DISCIPLINES = {"entomologyeducation": ["Bioscience"], "steminagric
 SITES_API = "https://stemedplus.org/wp-json/buddypress/v1/blogs"
 SITES_LEAVE_OUT = re.compile(r"^template\b", re.I)          # practice sites, not real ones
 SITES_HOME = "https://stemedplus.org/"                         # the main site lists itself too
+# Sites to skip, by the first part of the site address: the Showcase demo site and an older test site.
+SITES_SKIP = {"stemedplusshowcase", "stemeducationplus"}
 # Fixed disciplines for sites whose own words mislead the word rules, by the first part of the site address.
 # geocognitionresearchlab: "geocognition" is not a shared discipline word; indigenous: "Earth and Space
 # Exploration" (a school name) would add Astronomy.
@@ -196,7 +198,9 @@ def sites(get) -> list:
     out = []
     for b in get(SITES_API + "?per_page=100"):
         name, link = _clean(b.get("name")), b.get("permalink") or ""
-        if not link or link.rstrip("/") == SITES_HOME.rstrip("/") or SITES_LEAVE_OUT.search(name):
+        host = urllib.parse.urlparse(link).hostname or ""
+        if not link or link.rstrip("/") == SITES_HOME.rstrip("/") or SITES_LEAVE_OUT.search(name) \
+                or host.split(".")[0] in SITES_SKIP:
             continue
         tagline = _clean((b.get("description") or {}).get("raw") or b.get("description"))
         words = [name, tagline]
@@ -207,7 +211,6 @@ def sites(get) -> list:
             except Exception:
                 pass                                            # a site without a readable API still shows by name
         text = " ".join(w for w in words if w)
-        host = urllib.parse.urlparse(link).hostname or ""
         discs = SITE_DISCIPLINES.get(host.split(".")[0]) or tagging.discipline_labels_for(text)
         short = tagline if len(tagline) <= 140 else tagline[:140].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
         out.append(_item("sites", name, link, b.get("last_activity", ""), short or "Site on STEMEd+ Commons",

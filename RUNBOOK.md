@@ -16,8 +16,9 @@ People, articles, Library deposits, and Sites are tagged from their words: adjus
 or, for disciplines, the shared `stemedplus_disciplines.json` on the boards, and copy it here.
 
 **A site is missing or shouldn't show.** Sites come from stemedplus.org's site list. Sites whose names start
-with "Template" and the main stemedplus.org site are left out (`SITES_LEAVE_OUT`, `SITES_HOME` in
-`stemed_atlas/sources.py`). If a site lands under the wrong discipline, add it to `SITE_DISCIPLINES` there.
+with "Template", the main stemedplus.org site, and the sites in `SITES_SKIP` (the Showcase site and the older
+stemeducationplus site) are left out (`SITES_LEAVE_OUT`, `SITES_HOME`, `SITES_SKIP` in
+`stemed_atlas/sources.py`). To skip another site, add the first part of its address to `SITES_SKIP`. If a site lands under the wrong discipline, add it to `SITE_DISCIPLINES` there.
 
 **A Library deposit is missing.** The Atlas reads the STEMEd+ Collection and every subcollection on Knowledge
 Commons Works, so new subcollections are picked up on their own. Check that the deposit is in the collection.

@@ -20,7 +20,7 @@ map. Picking a square, a discipline, or a topic lists the people and resources i
 | Awards | `stemed-awards/awards.json` | Disciplines from the board; topics from "recognizes", then title and summary |
 | Conferences | `stemed-conferences/conferences.json` | Disciplines from the board; topics from name and series summary |
 | Graduate programs | `stem-ed-research-programs/programs.json` | Disciplines from the board; all are Assessment, evaluation, and education research |
-| Sites | STEMEd+ Sites, from stemedplus.org's public site list (BuddyPress API); the main site and template sites are left out | From each site's name, tagline, and page and post titles and summaries (WordPress API); a few sites have fixed disciplines (`SITE_DISCIPLINES`) |
+| Sites | STEMEd+ Sites, from stemedplus.org's public site list (BuddyPress API); the main site, template sites, and a few demo sites are left out | From each site's name, tagline, and page and post titles and summaries (WordPress API); a few sites have fixed disciplines (`SITE_DISCIPLINES`) |
 
 Listings with no discipline, or tagged for all fields, sit in the **Across fields** row.
 
