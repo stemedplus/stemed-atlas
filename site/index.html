@@ -41,6 +41,10 @@
   .cell.zero { color: #a9b5a9; font-weight: 500; cursor: default; }
   .cell.sel, th button.sel { box-shadow: inset 0 0 0 3px var(--rust); }
   td.all .cell { background: #fff; border-left: 1px solid var(--line); }
+  table.atlas thead tr.axis th { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green, #014704); padding: 10px 6px 0; border-bottom: 0; }
+  table.atlas thead tr.axis th.topic-axis { border-bottom: 2px solid var(--green, #014704); padding-bottom: 6px; }
+  table.atlas td.disc-axis { width: 34px; padding: 0; background: var(--pale); border-right: 1px solid var(--line); }
+  table.atlas td.disc-axis span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green, #014704); white-space: nowrap; }
   .mapbox { border: 1px solid var(--line); border-radius: 14px; background: var(--pale); overflow: hidden; }
   .mapbox svg { display: block; width: 100%; height: auto; max-height: 760px; }
   .key { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); background: #fff; }
@@ -100,7 +104,7 @@
   var A, on = {}, view = 'grid', sel = null, drawnMap = false;
   var ACROSS = 'Across fields';
   fetch('atlas.json').then(function (r) { return r.json(); }).then(function (d) { A = d; start(); })
-    .catch(function () { $('panel').textContent = 'The Atlas could not load. Please try again later.'; });
+    .catch(function (e) { if (window.console) console.error(e); $('panel').textContent = 'The Atlas could not load. Please try again later.'; });
 
   function rows(it) { return it.d.length ? it.d : [ACROSS]; }
   function shown() { return A.items.filter(function (it) { return on[it.s]; }); }
@@ -151,8 +155,12 @@
       it.p.forEach(function (p) { colAll[p] = (colAll[p] || 0) + 1; });
     });
     var t = $('grid'); t.querySelectorAll('thead,tbody').forEach(function (n) { n.remove(); });
-    var thead = el('thead'), tr = el('tr');
-    tr.appendChild(el('th', { scope: 'col' }, 'Discipline'));
+    var thead = el('thead'), axis = el('tr', { 'class': 'axis' }), tr = el('tr');
+    axis.appendChild(el('td', { colspan: 2, 'aria-hidden': 'true' }));
+    axis.appendChild(el('th', { scope: 'colgroup', colspan: A.topics.length, 'class': 'topic-axis' }, 'Topic'));
+    axis.appendChild(el('td', { 'aria-hidden': 'true' }));
+    thead.appendChild(axis);
+    tr.appendChild(el('td', { colspan: 2 }));
     A.topics.forEach(function (p) {
       var th = el('th', { scope: 'col' }), b = el('button', { type: 'button', title: p.definition }, p.label);
       if (sel && sel.p === p.id && !sel.d) b.className = 'sel';
@@ -161,10 +169,10 @@
     });
     tr.appendChild(el('th', { scope: 'col' }, 'All topics'));
     thead.appendChild(tr); t.appendChild(thead);
-    var tb = el('tbody');
-    discs.forEach(function (d) {
-      if (!rowAll[d]) return;
+    var tb = el('tbody'), gridRows = discs.filter(function (d) { return rowAll[d]; });
+    gridRows.forEach(function (d, i) {
       var r = el('tr'), th = el('th', { scope: 'row' }), b = el('button', { type: 'button' }, d);
+      if (i === 0) { var ax = el('td', { rowspan: gridRows.length, 'class': 'disc-axis', 'aria-hidden': 'true' }); ax.appendChild(el('span', null, 'Discipline')); r.appendChild(ax); }
       if (sel && sel.d === d && !sel.p) b.className = 'sel';
       b.addEventListener('click', function () { choose({ d: d }); });
       th.appendChild(b); r.appendChild(th);
