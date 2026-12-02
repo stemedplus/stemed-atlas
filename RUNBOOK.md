@@ -12,8 +12,15 @@
 were kept. Check the board's own page and its Actions; the Atlas catches up on the next run.
 
 **Something is in the wrong square.** Board listings use the board's own tags, so fix it on the board.
-People and articles are tagged from their words: adjust the matching words in `stemedplus_topics.json` (topics)
+People, articles, Library deposits, and Sites are tagged from their words: adjust the matching words in `stemedplus_topics.json` (topics)
 or, for disciplines, the shared `stemedplus_disciplines.json` on the boards, and copy it here.
+
+**A site is missing or shouldn't show.** Sites come from stemedplus.org's site list. Sites whose names start
+with "Template" and the main stemedplus.org site are left out (`SITES_LEAVE_OUT`, `SITES_HOME` in
+`stemed_atlas/sources.py`). If a site lands under the wrong discipline, add it to `SITE_DISCIPLINES` there.
+
+**A Library deposit is missing.** The Atlas reads the STEMEd+ Collection and every subcollection on Knowledge
+Commons Works, so new subcollections are picked up on their own. Check that the deposit is in the collection.
 
 **Adding a source.** Add it to `SOURCES` and `READERS` in `stemed_atlas/sources.py`, with a reader that turns
 its listings into items, and a small file in `tests/fixtures/`.

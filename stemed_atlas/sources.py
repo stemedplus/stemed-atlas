@@ -5,7 +5,10 @@ Every item is {"s": source id, "t": title, "u": link, "w": date or "", "x": a sh
 people and articles are tagged here with the shared rules (tagging.py).
 """
 import datetime as dt
+import html
 import json
+import re
+import urllib.parse
 import urllib.request
 
 from . import tagging
@@ -16,7 +19,7 @@ UA = "STEMEd+ Atlas (https://github.com/stemedplus/stemed-atlas)"
 # id, label shown on the page, data file, the board's own page
 SOURCES = [
     ("people", "People", "/stemed-collaborators/collaborators.json", "/stemed-collaborators/"),
-    ("library", "Library", "/STEMEd-Digest/items.json", "https://works.hcommons.org/collections/stemedplus/"),
+    ("library", "Library", "works:stemedplus", "https://works.hcommons.org/collections/stemedplus/"),
     ("articles", "New articles", "/STEMEd-Digest/items.json", "/STEMEd-Digest/"),
     ("funding", "Funding", "/stemed-funding/opportunities.json", "/stemed-funding/"),
     ("jobs", "Jobs", "/stemed-jobs/board.json", "/stemed-jobs/"),
@@ -24,12 +27,28 @@ SOURCES = [
     ("awards", "Awards", "/stemed-awards/awards.json", "/stemed-awards/"),
     ("conferences", "Conferences", "/stemed-conferences/conferences.json", "/stemed-conferences/"),
     ("grad", "Graduate programs", "/stem-ed-research-programs/programs.json", "/stem-ed-research-programs/"),
+    ("sites", "Sites", "sites:stemedplus.org", "https://stemedplus.org/sites/"),
 ]
 ARTICLE_DAYS = 30   # new articles: published in the last 30 days
 
 
+# STEMEd+ Library: every deposit in the STEMEd+ Collection on Knowledge Commons Works and its
+# subcollections, however old (the Digest keeps only the last 12 months).
+WORKS_API = "https://works.hcommons.org/api/communities/"
+SUBCOLLECTION_DISCIPLINES = {"entomologyeducation": ["Bioscience"], "steminagriculturaleducation": ["Agriculture"]}
+
+# STEMEd+ Sites: the public site list from stemedplus.org (BuddyPress REST API).
+SITES_API = "https://stemedplus.org/wp-json/buddypress/v1/blogs"
+SITES_LEAVE_OUT = re.compile(r"^template\b", re.I)          # practice sites, not real ones
+SITES_HOME = "https://stemedplus.org/"                         # the main site lists itself too
+# Fixed disciplines for sites whose own words mislead the word rules, by the first part of the site address.
+# geocognitionresearchlab: "geocognition" is not a shared discipline word; indigenous: "Earth and Space
+# Exploration" (a school name) would add Astronomy.
+SITE_DISCIPLINES = {"geocognitionresearchlab": ["Earth Science"], "indigenous": ["Earth Science"]}
+
+
 def fetch(path: str) -> dict:
-    req = urllib.request.Request(BASE + path, headers={"User-Agent": UA})
+    req = urllib.request.Request(path if path.startswith("http") else BASE + path, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -119,6 +138,81 @@ def grad(data: dict) -> list:
                   ", ".join(i.get("degree_types") or []), [names.get(d, d) for d in i.get("disciplines") or []],
                   text=_s(i.get("home_department")), categories={"grad_programs": ["all"]})
             for i in data.get("programs") or []]
+
+
+def _clean(v) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", _s(v) if not isinstance(v, dict) or "rendered" not in v else v["rendered"])).split())
+
+
+def _works_pages(get, slug: str) -> list:
+    hits, page = [], 1
+    while True:
+        data = get(f"{WORKS_API}{slug}/records?" + urllib.parse.urlencode({"size": 100, "page": page, "sort": "newest"}))
+        batch = data["hits"]["hits"]
+        hits.extend(batch)
+        if not batch or len(hits) >= data["hits"]["total"]:
+            return hits
+        page += 1
+
+
+def library(get, digest_data=None) -> list:
+    """Every deposit in the STEMEd+ Collection and its subcollections. Deposits the Digest also lists keep
+    the Digest's keywords; older ones are tagged from their title, keywords, subjects and subcollection."""
+    subs = get(f"{WORKS_API}stemedplus/subcommunities?size=100")["hits"]["hits"]
+    subs_by_id = {h["id"]: {"slug": h["slug"], "title": _s((h.get("metadata") or {}).get("title"))} for h in subs}
+    seen = {}
+    for slug in ["stemedplus"] + [v["slug"] for v in subs_by_id.values()]:
+        for hit in _works_pages(get, slug):
+            seen.setdefault(hit["id"], hit)
+    digest_by_id, labels = {}, {}
+    if digest_data:
+        labels = {k["id"]: k["label"] for k in digest_data.get("keywords") or [] if isinstance(k, dict)}
+        digest_by_id = {i.get("id"): i for i in digest_data.get("items") or [] if i.get("source") == "commons"}
+    out = []
+    for hit in sorted(seen.values(), key=lambda h: h.get("created", ""), reverse=True):
+        md = hit.get("metadata") or {}
+        in_subs = [subs_by_id[c] for c in ((hit.get("parent") or {}).get("communities") or {}).get("ids") or [] if c in subs_by_id]
+        tags = list((hit.get("custom_fields") or {}).get("kcr:user_defined_tags") or [])
+        subjects = [_s(x.get("subject")) for x in md.get("subjects") or []]
+        title = _clean(md.get("title"))
+        text = " ".join([title] + tags + subjects)
+        discs = tagging.discipline_labels_for(text)           # subcollections give disciplines from their own list
+        for x in in_subs:
+            discs += SUBCOLLECTION_DISCIPLINES.get(x["slug"], [])
+        d = digest_by_id.get(f"kcworks:{hit['id']}")
+        kws = [labels.get(k, k) for k in (d or {}).get("keywords") or []]
+        if d:
+            discs += d.get("disciplines") or []
+        doi = ((hit.get("pids") or {}).get("doi") or {}).get("identifier", "")
+        url = (hit.get("links") or {}).get("self_html") or (f"https://doi.org/{doi}" if doi else "")
+        kind = _s(((md.get("resource_type") or {}).get("title") or {}).get("en"))
+        out.append(_item("library", title, url, md.get("publication_date") or hit.get("created", ""), kind,
+                         discs, text=" ".join([text] + kws), categories={"digest.keywords": kws} if kws else None))
+    return out
+
+
+def sites(get) -> list:
+    """STEMEd+ Sites, tagged from each site's name, tagline, and the titles and summaries of its pages and posts."""
+    out = []
+    for b in get(SITES_API + "?per_page=100"):
+        name, link = _clean(b.get("name")), b.get("permalink") or ""
+        if not link or link.rstrip("/") == SITES_HOME.rstrip("/") or SITES_LEAVE_OUT.search(name):
+            continue
+        tagline = _clean((b.get("description") or {}).get("raw") or b.get("description"))
+        words = [name, tagline]
+        for kind in ("pages", "posts"):
+            try:
+                for x in get(f"{link.rstrip('/')}/wp-json/wp/v2/{kind}?per_page=20&_fields=title,excerpt"):
+                    words += [_clean(x.get("title")), _clean(x.get("excerpt"))[:400]]
+            except Exception:
+                pass                                            # a site without a readable API still shows by name
+        text = " ".join(w for w in words if w)
+        host = urllib.parse.urlparse(link).hostname or ""
+        discs = SITE_DISCIPLINES.get(host.split(".")[0]) or tagging.discipline_labels_for(text)
+        short = tagline if len(tagline) <= 140 else tagline[:140].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
+        out.append(_item("sites", name, link, b.get("last_activity", ""), short or "Site on STEMEd+ Commons",
+                         discs, text=text))
+    return out
 
 
 READERS = {"people": people, "funding": funding, "jobs": jobs, "pd": pd, "awards": awards,

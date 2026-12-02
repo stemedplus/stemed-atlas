@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STEMEd+ Atlas · STEMEd+ Commons</title>
-<meta name="description" content="Everything on STEMEd+ Commons in one view: people, Library deposits, new articles, funding, jobs, professional development, awards, conferences, and graduate programs, by discipline and topic.">
+<meta name="description" content="Everything on STEMEd+ Commons in one view: people, Library deposits, new articles, funding, jobs, professional development, awards, conferences, graduate programs, and Sites, by discipline and topic.">
 <link rel="stylesheet" href="stemedplus-theme.css">
 <style>
   @font-face { font-family: Manrope; src: url("manrope.woff") format("woff"); font-weight: 200 800; font-display: swap; }
@@ -129,7 +129,7 @@
     });
     var h = location.hash.match(/^#(d|p)=(.+)$/);
     if (h) { sel = {}; sel[h[1]] = decodeURIComponent(h[2]); }
-    $('note').textContent = 'Updated ' + A.generated.slice(0, 10) + '. Listings come from the STEMEd+ boards; a listing can sit in several squares. People and articles are sorted by the words in their interests and titles, so a few may land in the wrong square.';
+    $('note').textContent = 'Updated ' + A.generated.slice(0, 10) + '. Listings come from the STEMEd+ boards; a listing can sit in several squares. People, articles, Library deposits, and Sites are sorted by their own words, so a few may land in the wrong square.';
     render();
   }
 
@@ -259,7 +259,7 @@
     A.sources.forEach(function (s) {
       var group = list.filter(function (it) { return it.s === s.id; });
       if (!group.length) return;
-      group.sort(function (a, b) { return s.id === 'articles' || s.id === 'library' ? (b.w > a.w ? 1 : -1) : a.t.localeCompare(b.t); });
+      group.sort(function (a, b) { return s.id === 'articles' || s.id === 'library' || s.id === 'sites' ? (b.w > a.w ? 1 : -1) : a.t.localeCompare(b.t); });
       var h = el('h3'); h.appendChild(document.createTextNode(s.label + ' (' + group.length + ')'));
       h.appendChild(el('a', { href: s.page, target: '_blank', rel: 'noopener noreferrer' }, 'Open board')); pn.appendChild(h);
       var ul = el('ul'), limit = 6;

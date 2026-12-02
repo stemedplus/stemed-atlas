@@ -44,7 +44,7 @@ class BuildTests(unittest.TestCase):
 
     def test_every_source_is_read(self):
         self.assertTrue(all(s["ok"] for s in self.status), self.status)
-        self.assertEqual(sorted(self.by), ["articles", "awards", "conferences", "funding", "grad", "jobs", "library", "pd", "people"])
+        self.assertEqual(sorted(self.by), ["articles", "awards", "conferences", "funding", "grad", "jobs", "library", "pd", "people", "sites"])
 
     def test_people_without_interests_are_left_out(self):
         self.assertEqual([p["t"] for p in self.by["people"]], ["Ana Geo", "Ben Lit"])
@@ -53,9 +53,32 @@ class BuildTests(unittest.TestCase):
         self.assertIn("identity_motivation_belonging", ana["p"])
 
     def test_library_and_recent_articles(self):
-        self.assertEqual([i["t"] for i in self.by["library"]], ["Yucca moth plates"])
+        self.assertEqual([i["t"] for i in self.by["library"]], ["Yucca moth plates", "Concept inventory for introductory chemistry"])
         self.assertEqual([i["t"] for i in self.by["articles"]], ["Self-efficacy in physics labs"])   # the 2025 one is too old
         self.assertIn("identity_motivation_belonging", self.by["articles"][0]["p"])
+
+    def test_library_has_every_deposit_however_old(self):
+        moth, old = self.by["library"]
+        self.assertEqual(old["w"], "2019-03-04")                      # older than the Digest's 12 months
+        self.assertEqual(old["d"], ["Chemistry"])
+        self.assertIn("assessment_evaluation_research", old["p"])
+        self.assertEqual(moth["d"], ["Bioscience"])                   # from its subcollection
+        self.assertIn("identity_motivation_belonging", moth["p"])     # the Digest's keyword (Self-efficacy) is kept
+
+    def test_sites(self):
+        sites = {i["t"]: i for i in self.by["sites"]}
+        self.assertEqual(sorted(sites), ["Drawing-To-Assess", "Geocognition Research Lab"])   # no home site, no templates
+        self.assertEqual(sites["Geocognition Research Lab"]["d"], ["Earth Science"])         # from its About page
+        self.assertEqual(sites["Drawing-To-Assess"]["x"], "Using drawings to evaluate student learning")
+        self.assertIn("assessment_evaluation_research", sites["Drawing-To-Assess"]["p"])
+        self.assertEqual(sites["Geocognition Research Lab"]["u"], "https://geo.example.org/")
+
+    def test_fixed_site_disciplines(self):
+        from stemed_atlas import sources
+        blogs = [{"name": "Geocognition Research Lab", "permalink": "https://geocognitionresearchlab.stemedplus.org/",
+                  "description": {"raw": ""}, "last_activity": "2026-09-05T11:15:29"}]
+        got = sources.sites(lambda u: blogs if "buddypress" in u else [])
+        self.assertEqual(got[0]["d"], ["Earth Science"])
 
     def test_board_tags_are_kept(self):
         self.assertEqual(self.by["jobs"][0]["d"], ["Chemistry"])

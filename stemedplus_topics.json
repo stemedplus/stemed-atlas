@@ -190,7 +190,7 @@
     ]
    },
    "match": {
-    "terms": "assessments?|evaluat(?:ion|ions|ors?|ing programs?)|program evaluation|psychometric(?:s|ian)?|measurement|(?:survey|assessment|research) instruments?|instrument (?:development|validation)|validity|rubrics?|education(?:al)? research|research (?:methods?|design|experiences? for teachers)|education research(?:ers)?|qualitative|quantitative|mixed[- ]methods|design[- ]based research|discipline[- ]based education research|dber|learning analytics|meta[- ]analys(?:is|es)|systematic reviews?|randomi[sz]ed|quasi[- ]experiment(?:al|s)?|replication|open science",
+    "terms": "assessments?|evaluat(?:ion|ions|ors?|ing programs?)|program evaluation|psychometric(?:s|ian)?|measurement|(?:survey|assessment|research) instruments?|instrument (?:development|validation)|validity|rubrics?|(?:assess(?:es|ed|ing)?|evaluat(?:e|es|ed|ing)) student (?:learning|understanding|work|thinking)|education(?:al)? research|research (?:methods?|design|experiences? for teachers)|education research(?:ers)?|qualitative|quantitative|mixed[- ]methods|design[- ]based research|discipline[- ]based education research|dber|learning analytics|meta[- ]analys(?:is|es)|systematic reviews?|randomi[sz]ed|quasi[- ]experiment(?:al|s)?|replication|open science",
     "note": "Every STEM+ Education Research Graduate Program is in this topic. 'Research' alone is not matched; nearly every faculty job mentions it."
    }
   }

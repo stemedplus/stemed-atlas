@@ -1,0 +1,36 @@
+{
+ "hits": {
+  "total": 1,
+  "hits": [
+   {
+    "id": "old-2",
+    "created": "2019-03-04T10:00:00",
+    "metadata": {
+     "title": "Concept inventory for introductory chemistry",
+     "publication_date": "2019-03-04",
+     "resource_type": {
+      "title": {
+       "en": "Article"
+      }
+     },
+     "subjects": []
+    },
+    "custom_fields": {
+     "kcr:user_defined_tags": [
+      "assessment"
+     ]
+    },
+    "parent": {
+     "communities": {
+      "ids": [
+       "c-main"
+      ]
+     }
+    },
+    "links": {
+     "self_html": "https://works.example/old-2"
+    }
+   }
+  ]
+ }
+}

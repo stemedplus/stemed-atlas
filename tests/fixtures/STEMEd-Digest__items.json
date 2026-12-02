@@ -19,7 +19,10 @@
    "disciplines": [
     "Bioscience"
    ],
-   "keywords": []
+   "keywords": [
+    "k1"
+   ],
+   "id": "kcworks:abc-1"
   },
   {
    "source": "journal",

@@ -9,6 +9,7 @@ never empties its part of the Atlas.
 import argparse
 import datetime as dt
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -17,12 +18,20 @@ from . import sources, tagging
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://stemedplus.github.io/stemed-atlas/"
+DIGEST = "/STEMEd-Digest/items.json"
+
+
+def fixture_name(path: str) -> str:
+    """Saved-file name for a board path (stemed-jobs/board.json -> stemed-jobs__board.json) or a full API URL."""
+    if path.startswith("http"):
+        return re.sub(r"[^A-Za-z0-9.-]+", "_", path.split("://", 1)[1]).strip("_") + ".json"
+    return path.strip("/").replace("/", "__")
 
 
 def _reader(from_dir):
     if from_dir:
         base = Path(from_dir)
-        return lambda path: json.loads((base / path.strip("/").replace("/", "__")).read_text(encoding="utf-8"))
+        return lambda path: json.loads((base / fixture_name(path)).read_text(encoding="utf-8"))
     return sources.fetch
 
 
@@ -38,6 +47,12 @@ def _previous(from_dir) -> dict:
     return by
 
 
+def _cached(cache, read, path):
+    if path not in cache:
+        cache[path] = read(path)
+    return cache[path]
+
+
 def gather(from_dir=None, today: dt.date = None) -> tuple:
     today = today or dt.date.today()
     read = _reader(from_dir)
@@ -45,13 +60,18 @@ def gather(from_dir=None, today: dt.date = None) -> tuple:
     previous = None
     for sid, label, path, page in sources.SOURCES:
         try:
-            if path not in cache:
-                cache[path] = read(path)
-            data = cache[path]
-            if sid in ("library", "articles"):
-                got = [i for i in sources.digest(data, today) if i["s"] == sid]
+            if sid == "library":
+                try:
+                    digest_data = _cached(cache, read, DIGEST)
+                except Exception:                                # the Library still loads without the Digest's tags
+                    digest_data = None
+                got = sources.library(read, digest_data)
+            elif sid == "sites":
+                got = sources.sites(read)
+            elif sid == "articles":
+                got = [i for i in sources.digest(_cached(cache, read, path), today) if i["s"] == sid]
             else:
-                got = sources.READERS[sid](data)
+                got = sources.READERS[sid](_cached(cache, read, path))
             items.extend(got)
             status.append({"source": sid, "ok": True, "items": len(got)})
         except Exception as e:                                   # keep yesterday's items for this board
