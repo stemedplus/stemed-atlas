@@ -12,14 +12,15 @@ map. Picking a square, a discipline, or a topic lists the people and resources i
 | Source | From | How it is tagged |
 |---|---|---|
 | People | Find Collaborators (`collaborators.json`) | Disciplines and topics from their academic interests |
-| Library | STEMEd+ Library deposits, via the Digest (`items.json`, source `commons`) | Disciplines from the Digest; topics from keywords and titles |
-| New articles | Digest articles, preprints, and dissertations from the last 30 days | Same as Library |
+| Library | Every deposit in the STEMEd+ Collection and its subcollections, however old, from the Knowledge Commons Works API | Disciplines from titles, keywords, subjects, and subcollections; the Digest's keywords too for deposits from the last 12 months |
+| New articles | Digest articles, preprints, and dissertations from the last 30 days (`STEMEd-Digest/items.json`) | Disciplines from the Digest; topics from keywords and titles |
 | Funding | `stemed-funding/opportunities.json` | Disciplines from the board; topics from its kinds, then title and summary |
 | Jobs | `stemed-jobs/board.json` | Disciplines from the board; topics from audiences only |
 | Professional development | `stemed-professional-development/programs.json` | Disciplines from the board; topics from audiences only |
 | Awards | `stemed-awards/awards.json` | Disciplines from the board; topics from "recognizes", then title and summary |
 | Conferences | `stemed-conferences/conferences.json` | Disciplines from the board; topics from name and series summary |
 | Graduate programs | `stem-ed-research-programs/programs.json` | Disciplines from the board; all are Assessment, evaluation, and education research |
+| Sites | STEMEd+ Sites, from stemedplus.org's public site list (BuddyPress API); the main site, template sites, and a few demo sites are left out | From each site's name, tagline, and page and post titles and summaries (WordPress API); a few sites have fixed disciplines (`SITE_DISCIPLINES`) |
 
 Listings with no discipline, or tagged for all fields, sit in the **Across fields** row.
 

@@ -1,0 +1,34 @@
+{
+ "people": [
+  {
+   "name": "Ana Geo",
+   "profile": "https://example.org/ana",
+   "institution": "Lakeside University",
+   "interests": [
+    "Geoscience education",
+    "Science identity"
+   ],
+   "offers": [
+    "qualitative coding"
+   ],
+   "needs": []
+  },
+  {
+   "name": "Ben Lit",
+   "profile": "https://example.org/ben",
+   "institution": "",
+   "interests": [
+    "Literary theory"
+   ],
+   "offers": [],
+   "needs": []
+  },
+  {
+   "name": "No Interests",
+   "profile": "https://example.org/x",
+   "interests": [],
+   "offers": [],
+   "needs": []
+  }
+ ]
+}

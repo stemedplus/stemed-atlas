@@ -1,0 +1,21 @@
+{
+ "series": [
+  {
+   "series": "narst",
+   "summary": "Science education research and equity"
+  }
+ ],
+ "meetings": [
+  {
+   "series": "narst",
+   "name": "NARST 2027",
+   "url": "https://c.example/1",
+   "start": "2027-04-10",
+   "city": "Chicago",
+   "country": "USA",
+   "disciplines": [
+    "Science Education"
+   ]
+  }
+ ]
+}

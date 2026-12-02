@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "title": "Museum grants",
+   "url": "https://f.example/1",
+   "deadline": "2027-01-15",
+   "sponsor": "IMLS",
+   "summary": "For museums",
+   "disciplines": [],
+   "all_fields": true,
+   "kinds": [
+    "Outreach and informal learning"
+   ]
+  }
+ ]
+}

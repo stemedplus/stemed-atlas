@@ -1,0 +1,53 @@
+{
+ "keywords": [
+  {
+   "id": "k1",
+   "label": "Self-efficacy"
+  },
+  {
+   "id": "k2",
+   "label": "Qualitative"
+  }
+ ],
+ "items": [
+  {
+   "source": "commons",
+   "title": "Yucca moth plates",
+   "url": "https://works.example/1",
+   "published": "2026-11-26",
+   "kind": "Figure",
+   "disciplines": [
+    "Bioscience"
+   ],
+   "keywords": [
+    "k1"
+   ],
+   "id": "kcworks:abc-1"
+  },
+  {
+   "source": "journal",
+   "title": "Self-efficacy in physics labs",
+   "url": "https://doi.example/2",
+   "published": "2026-11-20",
+   "venue": "Phys Rev PER",
+   "disciplines": [
+    "Physics"
+   ],
+   "keywords": [
+    "k1",
+    "k2"
+   ]
+  },
+  {
+   "source": "journal",
+   "title": "An old article",
+   "url": "https://doi.example/3",
+   "published": "2025-01-01",
+   "venue": "J",
+   "disciplines": [
+    "Physics"
+   ],
+   "keywords": []
+  }
+ ]
+}

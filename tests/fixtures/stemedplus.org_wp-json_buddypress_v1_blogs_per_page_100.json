@@ -1,0 +1,34 @@
+[
+ {
+  "name": "STEMEd+ Commons",
+  "permalink": "https://stemedplus.org/",
+  "description": {
+   "raw": ""
+  },
+  "last_activity": "2026-11-30T10:00:00"
+ },
+ {
+  "name": "Geocognition Research Lab",
+  "permalink": "https://geo.example.org/",
+  "description": {
+   "raw": ""
+  },
+  "last_activity": "2026-11-30T10:00:00"
+ },
+ {
+  "name": "Drawing-To-Assess",
+  "permalink": "https://draw.example.org/",
+  "description": {
+   "raw": "Using drawings to evaluate student learning"
+  },
+  "last_activity": "2026-11-30T10:00:00"
+ },
+ {
+  "name": "Template",
+  "permalink": "https://template.example.org/",
+  "description": {
+   "raw": ""
+  },
+  "last_activity": "2026-11-30T10:00:00"
+ }
+]

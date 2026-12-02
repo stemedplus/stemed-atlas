@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEMEd+ Atlas · STEMEd+ Commons</title>
+<meta name="description" content="Everything on STEMEd+ Commons in one view: people, Library deposits, new articles, funding, jobs, professional development, awards, conferences, graduate programs, and Sites, by discipline and topic.">
+<link rel="stylesheet" href="stemedplus-theme.css">
+<style>
+  @font-face { font-family: Manrope; src: url("manrope.woff") format("woff"); font-weight: 200 800; font-display: swap; }
+  :root { --green:#014704; --ink:#0f1a0f; --text:#2c362c; --muted:#4a564a; --line:#d3e3d3; --pale:#f2f7f2; --tag:#e6f1e6; --rust:#993319; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text); font: 16px/1.5 Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--green); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hero { background: var(--pale); border-bottom: 1px solid var(--line); padding: 36px 20px 28px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  .hero h1 { margin: 0 0 6px; color: var(--ink); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
+  .hero p { margin: 0; font-size: 18px; max-width: 760px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; margin: 22px 0 8px; }
+  .lbl { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid #9cc09c; background: #fff; color: var(--green); border-radius: 999px; padding: 5px 12px; min-height: 36px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  .chip .n { font-weight: 600; opacity: .8; margin-left: 4px; }
+  .chip:focus-visible, .view button:focus-visible, .cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .view { display: inline-flex; border: 1px solid var(--green); border-radius: 999px; overflow: hidden; }
+  .view button { font: inherit; font-weight: 700; font-size: 14px; border: 0; background: #fff; color: var(--green); padding: 7px 18px; cursor: pointer; min-height: 38px; }
+  .view button[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; margin: 12px 0 40px; }
+  @media (max-width: 980px) { .main { grid-template-columns: 1fr; } }
+  .gridwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table.atlas { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.atlas th, table.atlas td { border-bottom: 1px solid var(--line); padding: 0; text-align: center; }
+  table.atlas thead th { background: var(--pale); font-size: 12.5px; vertical-align: bottom; padding: 8px 6px; color: var(--ink); }
+  table.atlas tbody th { text-align: left; white-space: nowrap; }
+  table.atlas th button, .cell { font: inherit; width: 100%; border: 0; background: none; cursor: pointer; padding: 8px 10px; color: inherit; text-align: inherit; }
+  table.atlas thead th button { font-weight: 800; text-align: center; padding: 0; }
+  table.atlas tbody th button { font-weight: 700; color: var(--ink); }
+  .cell { font-weight: 700; color: var(--ink); text-align: center; min-width: 64px; }
+  .cell.zero { color: #a9b5a9; font-weight: 500; cursor: default; }
+  .cell.sel, th button.sel { box-shadow: inset 0 0 0 3px var(--rust); }
+  td.all .cell { background: #fff; border-left: 1px solid var(--line); }
+  .mapbox { border: 1px solid var(--line); border-radius: 14px; background: var(--pale); overflow: hidden; }
+  .mapbox svg { display: block; width: 100%; height: auto; max-height: 760px; }
+  .key { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); background: #fff; }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
+  .node { cursor: pointer; }
+  .node text { font-family: Manrope, system-ui, sans-serif; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--pale); stroke-width: 4px; pointer-events: none; }
+  .node.topic text { font-weight: 800; fill: #7a2814; }
+  .node:focus { outline: none; } .node:focus-visible circle, .node:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+  .link { stroke: #7fa97f; stroke-opacity: .35; }
+  .dim .node:not(.near) { opacity: .25; } .dim .link:not(.near) { opacity: .06; } .link.near { stroke: var(--rust); stroke-opacity: .8; }
+  .panel { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #fff; max-height: 820px; overflow: auto; }
+  .panel h2 { margin: 0 0 4px; font-size: 20px; color: var(--ink); }
+  .panel .def { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+  .panel h3 { margin: 16px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--green); display: flex; justify-content: space-between; gap: 8px; }
+  .panel h3 a { text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .panel ul { list-style: none; margin: 0; padding: 0; }
+  .panel li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.35; }
+  .panel li .meta { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .more { font: inherit; font-size: 13px; font-weight: 700; color: var(--green); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; }
+  .note { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="sp-bar"><div class="sp-in"><a class="sp-logo" href="https://stemedplus.org/"><img src="stemedplus-commons-logo-white.png" alt="STEMEd+ Commons home" width="263" height="91"></a><input type="checkbox" id="sp-menu-toggle" class="sp-toggle"><label for="sp-menu-toggle" class="sp-burger"><span class="sp-burger-icon" aria-hidden="true"></span>Menu</label><nav class="sp-nav" aria-label="STEMEd+ Commons"><ul class="sp-top"><li class="sp-has"><a href="https://stemedplus.org/stemed-features/">Features</a><svg class="sp-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 4L6 8L10.5 4" stroke="currentColor" stroke-width="1.5"/></svg><ul class="sp-sub"><li><a href="https://works.hcommons.org/collections/stemedplus/records?q=&amp;l=list&amp;p=1&amp;s=10&amp;sort=newest">STEMEd+ Library</a></li><li><a href="https://stemedplus.org/sites/">STEMEd+ Sites</a></li><li><a href="https://stemedplus.profile.hcommons.org/members/">STEMEd+ Members</a></li><li><a href="https://stemedplus.org/stemed-groups/">STEMEd+ Groups</a></li></ul></li><li class="sp-has"><a href="https://stemedplus.org/stemed-resources/">Resources</a><svg class="sp-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 4L6 8L10.5 4" stroke="currentColor" stroke-width="1.5"/></svg><ul class="sp-sub"><li><a href="https://stemedplus.org/stemed-commons-frequently-asked-questions/">STEMEd+ Commons FAQ</a></li><li><a href="https://theseekershub.stemedplus.org/">The Seekers’ Hub: A Job Board</a></li><li><a href="https://stemedplus.org/stemed-collaborators/">Find Collaborators</a></li><li><a href="https://stemedplus.github.io/stemed-funding/">Find Funding</a></li><li><a href="https://stemedplus.github.io/STEMEd-Digest/">STEMEd+ Digest</a></li><li><a href="https://stemedplus.github.io/stem-ed-research-programs/">STEMEd+ Graduate Programs</a></li><li><a href="https://stemedplus.github.io/stemed-conferences/">STEMEd+ Conferences</a></li><li><a href="https://stemedplus.github.io/stemed-professional-learning/">Professional Learning: K-12, Informal Education</a></li><li><a href="https://stemedplus.github.io/stemed-faculty-development/">STEMEd+ Faculty Development</a></li><li><a href="https://stemedplus.github.io/stemed-deadlines/">STEMEd+ Deadlines</a></li></ul></li><li class="sp-has"><a href="https://stemedplus.org/about/">Learn More</a><svg class="sp-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 4L6 8L10.5 4" stroke="currentColor" stroke-width="1.5"/></svg><ul class="sp-sub"><li><a href="https://stemedplus.org/about/">About</a></li><li><a href="https://stemedplus.org/learn-more/">Governance</a></li><li><a href="https://stemedplus.org/vision-research/">Vision &amp; Research</a></li><li><a href="https://support.hcommons.org/">Help &amp; Support</a></li></ul></li><li><a href="https://stemedplus.org/collaborate/">Partner with Us</a></li><li><a href="https://stemedplus.org/contact-us/">Contact Us</a></li><li><a href="https://stemedplus.org/join-stemed/">Join STEMEd+</a></li><li><a href="https://stemedplus.org/stemed-commons-frequently-asked-questions/">Get Started &amp; FAQs</a></li></ul></nav><a class="sp-login" href="https://stemedplus.org/wp-login.php">Log in</a></div></div>
+<header class="hero"><div class="wrap">
+  <h1>STEMEd+ Atlas</h1>
+  <p>Everything on STEMEd+ Commons in one view, by discipline and topic. Pick a square, a discipline, or a topic to see the people and resources in it.</p>
+</div></header>
+<main class="wrap" id="main">
+  <div class="bar">
+    <div><span class="lbl" id="src-l">Show</span><div class="chips" id="chips" role="group" aria-labelledby="src-l"></div></div>
+    <div><span class="lbl" id="view-l">View</span><div class="view" role="group" aria-labelledby="view-l">
+      <button type="button" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="map" aria-pressed="false">Map</button></div></div>
+  </div>
+  <div class="main">
+    <div>
+      <div class="gridwrap" id="gridview"><table class="atlas" id="grid"><caption class="vh">Number of listings by discipline (rows) and topic (columns)</caption></table></div>
+      <div class="mapbox" id="mapview" hidden><div id="mapsvg"></div>
+        <div class="key"><span><i style="background:#cfe3cf;border:2px solid #014704"></i>Discipline</span><span><i style="background:#f3d9cf;border:2px solid #993319;border-radius:3px"></i>Topic</span><span>Thicker lines: more listings in both</span></div>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</main>
+<footer class="sp-footer"></footer>
+<script src="d3-force.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    for (var k in attrs || {}) { if (k === 'class') n.className = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  var A, on = {}, view = 'grid', sel = null, drawnMap = false;
+  var ACROSS = 'Across fields';
+  fetch('atlas.json').then(function (r) { return r.json(); }).then(function (d) { A = d; start(); })
+    .catch(function () { $('panel').textContent = 'The Atlas could not load. Please try again later.'; });
+
+  function rows(it) { return it.d.length ? it.d : [ACROSS]; }
+  function shown() { return A.items.filter(function (it) { return on[it.s]; }); }
+  function matches(it, s) {
+    if (!s) return true;
+    return (!s.d || rows(it).indexOf(s.d) >= 0) && (!s.p || it.p.indexOf(s.p) >= 0);
+  }
+  function srcLabel(id) { for (var i = 0; i < A.sources.length; i++) if (A.sources[i].id === id) return A.sources[i]; return { label: id }; }
+
+  function start() {
+    A.sources.forEach(function (s) { on[s.id] = true; });
+    var counts = {}; A.items.forEach(function (it) { counts[it.s] = (counts[it.s] || 0) + 1; });
+    A.sources.forEach(function (s) {
+      if (!counts[s.id]) return;
+      var b = el('button', { type: 'button', 'class': 'chip', 'aria-pressed': 'true' }, s.label);
+      b.appendChild(el('span', { 'class': 'n' }, counts[s.id]));
+      b.addEventListener('click', function () { on[s.id] = !on[s.id]; b.setAttribute('aria-pressed', on[s.id] ? 'true' : 'false'); drawnMap = false; svgEl = null; $('mapsvg').innerHTML = ''; render(); });
+      $('chips').appendChild(b);
+    });
+    document.querySelectorAll('.view button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        view = b.dataset.view;
+        document.querySelectorAll('.view button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        render();
+      });
+    });
+    var h = location.hash.match(/^#(d|p)=(.+)$/);
+    if (h) { sel = {}; sel[h[1]] = decodeURIComponent(h[2]); }
+    $('note').textContent = 'Updated ' + A.generated.slice(0, 10) + '. Listings come from the STEMEd+ boards; a listing can sit in several squares. People, articles, Library deposits, and Sites are sorted by their own words, so a few may land in the wrong square.';
+    render();
+  }
+
+  function render() {
+    $('gridview').hidden = view !== 'grid'; $('mapview').hidden = view !== 'map';
+    if (view === 'grid') drawGrid(); else { drawMap(); }
+    drawPanel();
+  }
+
+  // ---------- grid ----------
+  function drawGrid() {
+    var items = shown(), discs = A.disciplines.map(function (d) { return d.label; }).concat([ACROSS]);
+    var c = {}, rowAll = {}, colAll = {}, max = 1;
+    items.forEach(function (it) {
+      rows(it).forEach(function (d) {
+        rowAll[d] = (rowAll[d] || 0) + 1;
+        it.p.forEach(function (p) { var k = d + '|' + p; c[k] = (c[k] || 0) + 1; if (c[k] > max) max = c[k]; });
+      });
+      it.p.forEach(function (p) { colAll[p] = (colAll[p] || 0) + 1; });
+    });
+    var t = $('grid'); t.querySelectorAll('thead,tbody').forEach(function (n) { n.remove(); });
+    var thead = el('thead'), tr = el('tr');
+    tr.appendChild(el('th', { scope: 'col' }, 'Discipline'));
+    A.topics.forEach(function (p) {
+      var th = el('th', { scope: 'col' }), b = el('button', { type: 'button', title: p.definition }, p.label);
+      if (sel && sel.p === p.id && !sel.d) b.className = 'sel';
+      b.addEventListener('click', function () { choose({ p: p.id }); });
+      th.appendChild(b); th.appendChild(el('div', { 'class': 'lbl', style: 'margin:4px 0 0' }, colAll[p.id] || 0)); tr.appendChild(th);
+    });
+    tr.appendChild(el('th', { scope: 'col' }, 'All topics'));
+    thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    discs.forEach(function (d) {
+      if (!rowAll[d]) return;
+      var r = el('tr'), th = el('th', { scope: 'row' }), b = el('button', { type: 'button' }, d);
+      if (sel && sel.d === d && !sel.p) b.className = 'sel';
+      b.addEventListener('click', function () { choose({ d: d }); });
+      th.appendChild(b); r.appendChild(th);
+      A.topics.forEach(function (p) { r.appendChild(cell(c[d + '|' + p.id] || 0, { d: d, p: p.id }, max, d + ', ' + p.label)); });
+      var all = cell(rowAll[d], { d: d }, 0, d + ', all topics'); all.className = 'all'; r.appendChild(all);
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+  }
+  function cell(n, s, max, name) {
+    var td = el('td'), b = el('button', { type: 'button', 'class': 'cell' + (n ? '' : ' zero'), 'aria-label': name + ': ' + n }, n || '·');
+    if (max && n) { var a = Math.sqrt(n / max); b.style.background = 'rgba(1,71,4,' + (0.06 + 0.5 * a).toFixed(2) + ')'; if (a > 0.7) b.style.color = '#fff'; }
+    if (sel && sel.d === s.d && sel.p === s.p) b.className += ' sel';
+    if (n) b.addEventListener('click', function () { choose(s); }); else b.disabled = true;
+    td.appendChild(b); return td;
+  }
+  function choose(s) { sel = s; history.replaceState(null, '', s.p && !s.d ? '#p=' + s.p : s.d && !s.p ? '#d=' + encodeURIComponent(s.d) : location.pathname); render(); }
+
+  // ---------- map ----------
+  var nodes, links, svgEl;
+  function drawMap() {
+    if (drawnMap) { tintMap(); return; }
+    drawnMap = true;
+    var items = shown(), dc = {}, pc = {}, lc = {};
+    items.forEach(function (it) { rows(it).forEach(function (d) { dc[d] = (dc[d] || 0) + 1; it.p.forEach(function (p) { lc[d + '|' + p] = (lc[d + '|' + p] || 0) + 1; }); }); it.p.forEach(function (p) { pc[p] = (pc[p] || 0) + 1; }); });
+    nodes = []; var at = {};
+    A.topics.forEach(function (p) { at['p:' + p.id] = nodes.length; nodes.push({ kind: 'topic', id: p.id, label: p.label, n: pc[p.id] || 0 }); });
+    A.disciplines.map(function (d) { return d.label; }).concat([ACROSS]).forEach(function (d) { if (dc[d]) { at['d:' + d] = nodes.length; nodes.push({ kind: 'disc', id: d, label: d, n: dc[d] }); } });
+    var maxN = Math.max.apply(null, nodes.map(function (n) { return n.n; }).concat([1]));
+    nodes.forEach(function (n) { n.r = n.kind === 'topic' ? 20 + 26 * Math.sqrt(n.n / maxN) : 8 + 22 * Math.sqrt(n.n / maxN); });
+    var maxL = 1; for (var k in lc) maxL = Math.max(maxL, lc[k]);
+    links = [];
+    for (var k2 in lc) { var parts = k2.split('|'); if (at['d:' + parts[0]] != null) links.push({ source: at['d:' + parts[0]], target: at['p:' + parts[1]], w: lc[k2] / maxL, n: lc[k2] }); }
+    // Topics sit on a ring; each discipline settles between the topics it shares the most listings with.
+    var topicAngle = 0;
+    nodes.forEach(function (n) { if (n.kind === 'topic') { var a = -Math.PI / 2 + 2 * Math.PI * (topicAngle++) / A.topics.length; n.fx = 420 * Math.cos(a); n.fy = 330 * Math.sin(a); } });
+    var sim = d3.forceSimulation(nodes)
+      .force('link', d3.forceLink(links).distance(260).strength(function (l) { return 0.02 + 0.3 * l.w; }))
+      .force('charge', d3.forceManyBody().strength(-160))
+      .force('collide', d3.forceCollide(function (n) { return n.kind === 'topic' ? n.r + 20 : n.r + 34; }))
+      .force('x', d3.forceX(0).strength(0.06)).force('y', d3.forceY(0).strength(0.06)).stop();
+    for (var i = 0; i < 400; i++) sim.tick();
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    nodes.forEach(function (n) { x0 = Math.min(x0, n.x - n.r - 110); x1 = Math.max(x1, n.x + n.r + 110); y0 = Math.min(y0, n.y - n.r - 10); y1 = Math.max(y1, n.y + n.r + 44); });
+    var fs = Math.max(12, (x1 - x0) / 80);   // labels stay readable however wide the map is
+    var NS = 'http://www.w3.org/2000/svg';
+    function s(tag, attrs) { var n = document.createElementNS(NS, tag); for (var a in attrs) n.setAttribute(a, attrs[a]); return n; }
+    svgEl = s('svg', { viewBox: [x0, y0, x1 - x0, y1 - y0].join(' '), role: 'img', 'aria-label': 'Map of disciplines and topics. The grid view shows the same counts as a table.' });
+    var gl = s('g', {}), gn = s('g', {}); svgEl.appendChild(gl); svgEl.appendChild(gn);
+    links.forEach(function (l) { l.el = s('line', { 'class': 'link', x1: l.source.x, y1: l.source.y, x2: l.target.x, y2: l.target.y, 'stroke-width': 1 + 9 * l.w }); gl.appendChild(l.el); });
+    nodes.forEach(function (n) {
+      n.g = s('g', { 'class': 'node ' + n.kind, transform: 'translate(' + n.x + ',' + n.y + ')', tabindex: '0', role: 'button', 'aria-label': n.label + ', ' + n.n + ' listings' });
+      n.g.appendChild(n.kind === 'topic' ? s('rect', { x: -n.r, y: -n.r, width: 2 * n.r, height: 2 * n.r, rx: 8, fill: '#f3d9cf', stroke: '#993319', 'stroke-width': 2.5 })
+                                         : s('circle', { r: n.r, fill: '#cfe3cf', stroke: '#014704', 'stroke-width': 2 }));
+      var t = s('text', { y: n.r + fs * 1.2, 'text-anchor': 'middle', 'font-size': n.kind === 'topic' ? fs * 1.2 : fs });
+      var words = n.label.split(' '), lines = n.kind === 'topic' && n.label.length > 22 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [n.label];
+      lines.forEach(function (ln, i) { var ts = s('tspan', { x: 0, dy: i ? '1.15em' : 0 }); ts.textContent = ln; t.appendChild(ts); });
+      n.g.appendChild(t);
+      var go = function () { choose(n.kind === 'topic' ? { p: n.id } : { d: n.id }); };
+      n.g.addEventListener('click', go);
+      n.g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      gn.appendChild(n.g);
+    });
+    $('mapsvg').appendChild(svgEl);
+    tintMap();
+  }
+  function tintMap() {
+    if (!svgEl) return;
+    var me = sel && (sel.p ? 'p:' + sel.p : sel.d ? 'd:' + sel.d : null);
+    if (!me || (sel.p && sel.d)) { svgEl.classList.remove('dim'); return; }
+    svgEl.classList.add('dim');
+    var near = {};
+    links.forEach(function (l) { var hit = (sel.p && l.target.id === sel.p) || (sel.d && l.source.id === sel.d); l.el.classList.toggle('near', !!hit); if (hit) { near[l.source.index] = 1; near[l.target.index] = 1; } });
+    nodes.forEach(function (n) { n.g.classList.toggle('near', !!near[n.index]); });
+  }
+
+  // ---------- panel ----------
+  function topicOf(id) { for (var i = 0; i < A.topics.length; i++) if (A.topics[i].id === id) return A.topics[i]; }
+  function drawPanel() {
+    var pn = $('panel'); pn.innerHTML = '';
+    if (!sel) {
+      pn.appendChild(el('h2', null, 'Choose a square'));
+      pn.appendChild(el('p', { 'class': 'def' }, 'Each row is one of the 17 STEMEd+ disciplines and each column one of 6 topics. Pick a square, a row name, or a column name to list what is in it. Use Show to choose which boards count.'));
+      var tot = shown().length; pn.appendChild(el('p', null, tot + ' listings are in the Atlas today.'));
+      return;
+    }
+    var t = sel.p && topicOf(sel.p);
+    pn.appendChild(el('h2', null, [sel.d, t && t.label].filter(Boolean).join(' × ')));
+    if (t && !sel.d) pn.appendChild(el('p', { 'class': 'def' }, t.definition));
+    var list = shown().filter(function (it) { return matches(it, sel); });
+    pn.appendChild(el('p', { 'class': 'def' }, list.length + (list.length === 1 ? ' listing' : ' listings')));
+    A.sources.forEach(function (s) {
+      var group = list.filter(function (it) { return it.s === s.id; });
+      if (!group.length) return;
+      group.sort(function (a, b) { return s.id === 'articles' || s.id === 'library' || s.id === 'sites' ? (b.w > a.w ? 1 : -1) : a.t.localeCompare(b.t); });
+      var h = el('h3'); h.appendChild(document.createTextNode(s.label + ' (' + group.length + ')'));
+      h.appendChild(el('a', { href: s.page, target: '_blank', rel: 'noopener noreferrer' }, 'Open board')); pn.appendChild(h);
+      var ul = el('ul'), limit = 6;
+      function fill(n) {
+        ul.innerHTML = '';
+        group.slice(0, n).forEach(function (it) {
+          var li = el('li'), a = el('a', { href: it.u || s.page, target: '_blank', rel: 'noopener noreferrer' }, it.t);
+          a.appendChild(el('span', { 'class': 'vh' }, ' (opens in a new tab)')); li.appendChild(a);
+          var meta = [it.x, it.w].filter(Boolean).join(' · '); if (meta) li.appendChild(el('span', { 'class': 'meta' }, meta));
+          ul.appendChild(li);
+        });
+      }
+      fill(limit); pn.appendChild(ul);
+      if (group.length > limit) { var m = el('button', { type: 'button', 'class': 'more' }, 'Show all ' + group.length); m.addEventListener('click', function () { fill(group.length); m.remove(); }); pn.appendChild(m); }
+    });
+  }
+})();
+</script>
+</body>
+</html>
