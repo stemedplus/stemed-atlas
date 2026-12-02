@@ -14,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import sources, tagging
+from . import snapshot, sources, tagging
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://stemedplus.github.io/stemed-atlas/"
@@ -107,6 +107,7 @@ def build(out: Path, from_dir=None, today: dt.date = None) -> dict:
         if f.is_file():
             shutil.copyfile(f, out / f.name)
     (out / "atlas.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "snapshot.svg").write_text(snapshot.svg(data), encoding="utf-8")       # for the stemedplus.org home page
     for s in status:
         print(f"{s['source']:12} {'ok ' if s['ok'] else 'OLD'} {s['items']:6} items" + ("" if s["ok"] else "  " + s["error"]))
     print(f"Wrote {len(items)} items to {out / 'atlas.json'}")

@@ -7,6 +7,10 @@ Every day the Atlas reads the data each STEMEd+ board already publishes, tags ev
 17 shared STEMEd+ disciplines and the 4 STEMEd+ topics, and shows them as a grid (disciplines × topics) and a
 map. Picking a square, a discipline, or a topic lists the people and resources in it, each linking to its own page.
 
+Each run also publishes `snapshot.svg`, a still picture of the map for the stemedplus.org home page.
+Links can open the Atlas with a choice already made: `#d=` a discipline, `#p=` a topic id, `#s=` the boards to
+show (comma-separated source ids), joined with `&`.
+
 ## What it reads
 
 | Source | From | How it is tagged |

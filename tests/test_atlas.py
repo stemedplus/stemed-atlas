@@ -124,6 +124,20 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(saved["topics"]), 4)
             self.assertEqual(len(saved["disciplines"]), 17)
 
+    def test_build_draws_the_home_page_snapshot(self):
+        import xml.etree.ElementTree as ET
+        from stemed_atlas import snapshot
+        with tempfile.TemporaryDirectory() as tmp:
+            data = build.build(Path(tmp), FIX, TODAY)
+            text = (Path(tmp) / "snapshot.svg").read_text()
+        root = ET.fromstring(text)                                       # well-formed
+        self.assertTrue(root.get("viewBox"))
+        for t in data["topics"]:
+            self.assertIn(t["label"].split(" ")[0], text)
+        self.assertIn("Earth Science", text)
+        self.assertIn(f"{len(data['items']):,} listings", text)
+        self.assertEqual(snapshot.svg(data), snapshot.svg(data))      # same listings, same picture
+
 
 if __name__ == "__main__":
     unittest.main()

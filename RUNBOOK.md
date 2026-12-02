@@ -23,6 +23,14 @@ stemeducationplus site) are left out (`SITES_LEAVE_OUT`, `SITES_HOME`, `SITES_SK
 **A Library deposit is missing.** The Atlas reads the STEMEd+ Collection and every subcollection on Knowledge
 Commons Works, so new subcollections are picked up on their own. Check that the deposit is in the collection.
 
+**The home page picture.** Every build also writes `snapshot.svg`, a still picture of the map that the
+stemedplus.org home page shows (Find section) with a plain image tag, so it updates daily on its own. Its layout
+is in `stemed_atlas/snapshot.py`; a small discipline's label is left out if it would overlap another.
+
+**Links into the Atlas.** `#d=Physics`, `#p=informal_education` and `#s=jobs,funding` (boards to show) can be
+joined with `&`, for example `#p=formal_education&s=pd,funding,awards`. The home page's "Jump to resources
+for" lists use these.
+
 **Adding a source.** Add it to `SOURCES` and `READERS` in `stemed_atlas/sources.py`, with a reader that turns
 its listings into items, and a small file in `tests/fixtures/`.
 
