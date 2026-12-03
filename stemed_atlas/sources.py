@@ -27,9 +27,16 @@ SOURCES = [
     ("awards", "Awards", "/stemed-awards/awards.json", "/stemed-awards/"),
     ("conferences", "Conferences", "/stemed-conferences/conferences.json", "/stemed-conferences/"),
     ("grad", "Graduate programs", "/stem-ed-research-programs/programs.json", "/stem-ed-research-programs/"),
-    ("sites", "Sites", "sites:stemedplus.org", "https://stemedplus.org/sites/"),
+    ("sites", "Sites", "sites:stemedplus.org", "/stemed-start-here/sites/"),
+    ("lists", "List posts", "lists:stemedplus.org", "/stemed-groups/"),
 ]
 ARTICLE_DAYS = 30   # new articles: published in the last 30 days
+LIST_DAYS = 120     # list posts: new threads started in the last 120 days
+
+# STEMEd+ Lists: new threads in public STEMEd+ lists (groups), from stemedplus.org's activity stream. The lists
+# themselves come from the Groups board; private lists are never read.
+LISTS_BOARD = "/stemed-groups/groups.json"
+ACTIVITY_API = "https://stemedplus.org/wp-json/buddypress/v1/activity"
 
 
 # STEMEd+ Library: every deposit in the STEMEd+ Collection on Knowledge Commons Works and its
@@ -77,8 +84,11 @@ def people(data: dict) -> list:
         if not words:
             continue
         text = "; ".join(words)
-        out.append(_item("people", p.get("name"), p.get("profile"), "", p.get("institution"),
-                         tagging.discipline_labels_for(text), text=text))
+        item = _item("people", p.get("name"), p.get("profile"), "", p.get("institution"),
+                     tagging.discipline_labels_for(text), text=text)
+        if p.get("first_seen"):
+            item["since"] = str(p["first_seen"])[:10]     # when People to Meet first found them
+        out.append(item)
     return out
 
 
@@ -215,6 +225,34 @@ def sites(get) -> list:
         short = tagline if len(tagline) <= 140 else tagline[:140].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
         out.append(_item("sites", name, link, b.get("last_activity", ""), short or "Site on STEMEd+ Commons",
                          discs, text=text))
+    return out
+
+
+def _anchor_texts(markup: str) -> list:
+    return [(href, _clean(text)) for href, text in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', markup or "", re.S)]
+
+
+def lists(get, today: dt.date) -> list:
+    """New threads in public STEMEd+ lists, from the last LIST_DAYS days."""
+    out, cutoff = [], (today - dt.timedelta(days=LIST_DAYS)).isoformat()
+    for g in (get(LISTS_BOARD).get("groups") or []):
+        if g.get("status") != "public" or not g.get("id"):
+            continue
+        try:
+            acts = get(f"{ACTIVITY_API}?group_id={g['id']}&per_page=20")
+        except Exception:
+            continue                                        # one list not answering doesn't stop the others
+        for a in acts if isinstance(acts, list) else []:
+            if a.get("type") != "bbp_topic_create" or str(a.get("date", ""))[:10] < cutoff:
+                continue
+            action = (a.get("title") or "") if isinstance(a.get("title"), str) else _s(a.get("title"))
+            anchors = _anchor_texts(action)
+            topic = next((t for h, t in anchors if "/topic/" in h), "") or (anchors[1][1] if len(anchors) > 1 else "")
+            body = _clean((a.get("content") or {}).get("rendered") if isinstance(a.get("content"), dict) else a.get("content"))
+            title = topic or body[:90] or "New thread"
+            text = f"{title} {body}"
+            out.append(_item("lists", title, a.get("link") or g.get("url"), a.get("date", ""), g.get("name"),
+                             (g.get("d") or []) + tagging.discipline_labels_for(text), text=text))
     return out
 
 

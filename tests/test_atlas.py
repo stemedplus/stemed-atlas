@@ -50,7 +50,14 @@ class BuildTests(unittest.TestCase):
 
     def test_every_source_is_read(self):
         self.assertTrue(all(s["ok"] for s in self.status), self.status)
-        self.assertEqual(sorted(self.by), ["articles", "awards", "conferences", "funding", "grad", "jobs", "library", "pd", "people", "sites"])
+        self.assertEqual(sorted(self.by), ["articles", "awards", "conferences", "funding", "grad", "jobs", "library", "lists", "pd", "people", "sites"])
+
+    def test_list_posts_are_new_threads_in_public_lists(self):
+        posts = self.by["lists"]
+        self.assertEqual([p["t"] for p in posts], ["[Question] Clicker questions for kinematics"])   # no replies, nothing old
+        self.assertEqual(posts[0]["x"], "Physics Teaching Circle")
+        self.assertEqual(posts[0]["w"], "2026-11-20")
+        self.assertIn("Physics", posts[0]["d"])
 
     def test_people_without_interests_are_left_out(self):
         self.assertEqual([p["t"] for p in self.by["people"]], ["Ana Geo", "Ben Lit"])
