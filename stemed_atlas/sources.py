@@ -117,9 +117,14 @@ def funding(data: dict) -> list:
 
 def jobs(data: dict) -> list:
     # Jobs use their audience categories only: nearly every ad ends with an equal opportunity statement.
-    return [_item("jobs", i.get("t"), i.get("url"), i.get("dl") or i.get("pub"), i.get("org"),
-                  i.get("disc") or [], categories={"jobs.aud": [i.get("aud")] if isinstance(i.get("aud"), str) else i.get("aud") or []})
-            for i in data.get("items") or []]
+    out = []
+    for i in data.get("items") or []:
+        item = _item("jobs", i.get("t"), i.get("url"), i.get("dl") or i.get("pub"), i.get("org"),
+                     i.get("disc") or [], categories={"jobs.aud": [i.get("aud")] if isinstance(i.get("aud"), str) else i.get("aud") or []})
+        if i.get("dl"):
+            item["due"] = str(i["dl"])[:10]          # "w" is the deadline or, without one, the posting date
+        out.append(item)
+    return out
 
 
 def pd(data: dict) -> list:
@@ -137,11 +142,16 @@ def awards(data: dict) -> list:
 
 def conferences(data: dict) -> list:
     summaries = {s.get("series"): _s(s.get("summary")) for s in data.get("series") or []}
-    return [_item("conferences", m.get("name"), m.get("url"), m.get("start"),
-                  ", ".join(x for x in (_s(m.get("city")), _s(m.get("country"))) if x),
-                  m.get("disciplines") or [], m.get("all_fields"),
-                  " ".join([_s(m.get("name")), summaries.get(m.get("series"), "")]))
-            for m in data.get("meetings") or []]
+    out = []
+    for m in data.get("meetings") or []:
+        item = _item("conferences", m.get("name"), m.get("url"), m.get("start"),
+                     ", ".join(x for x in (_s(m.get("city")), _s(m.get("country"))) if x),
+                     m.get("disciplines") or [], m.get("all_fields"),
+                     " ".join([_s(m.get("name")), summaries.get(m.get("series"), "")]))
+        if m.get("end"):
+            item["end"] = str(m["end"])[:10]
+        out.append(item)
+    return out
 
 
 def grad(data: dict) -> list:

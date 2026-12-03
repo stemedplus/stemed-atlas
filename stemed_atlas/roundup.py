@@ -1,10 +1,15 @@
 """The monthly STEMEd+ roundup: what's new across STEMEd+ in a month, for an email to every member.
 
-Each Atlas item carries "f", the day the Atlas first saw it (see first_seen). A month's issue collects the items
-first seen in that month, sorted into sections the way academic listservs sort themselves:
+An issue has two parts, sorted the way academic listservs sort themselves:
 
-    Jobs · Funding and awards · Deadlines coming up · Conferences and professional development ·
-    New in the STEMEd+ Library · Across the lists · New research · New on STEMEd+
+    Coming up (the two months after the issue goes out; for the December issue, January and February):
+        Funding and award deadlines · Jobs closing (and new jobs open until filled) · Conferences and
+        professional development starting
+    Looking back (the issue's own month):
+        Conferences that took place · New in the STEMEd+ Library · Across the lists · New research ·
+        New on STEMEd+ (new sites, graduate programs, and members)
+
+"New" uses "f", the day the Atlas first saw an item (see first_seen).
 
 On the first run of a month, last month's issue is written and kept for good in the archive (roundups/), so items
 that later leave their boards stay in it. Every run also writes a preview of the month so far. The page
@@ -18,23 +23,25 @@ from xml.sax.saxutils import escape
 SITE = "https://stemedplus.github.io"
 LIMIT = 15            # items shown per section; the rest are counted and linked to the board
 ARTICLE_LIMIT = 10    # the Digest has many articles a month; show the newest few
-DEADLINE_DAYS = 45    # "Deadlines coming up": the 45 days after the issue goes out
+HAPPENED_LIMIT = 8    # conferences that took place: a short line, not a full list
 
 # Each item's "f" comes from here. These sources have a real "added" date of their own, used the first time
 # the Atlas tracks first-seen dates (so the first issue isn't empty): a deposit's or article's date, the day
 # People to Meet first found a member ("since"), a thread's date.
 OWN_DATE = {"library": "w", "articles": "w", "lists": "w", "people": "since"}
 
+# An issue has two parts. "Coming up" looks ahead over the two months after the issue goes out (for the
+# December issue, sent January 1: January and February). "Looking back" covers the issue's own month.
 SECTIONS = [
-    # id, title, sources of new items, the board for "more"
-    ("jobs", "Jobs", ["jobs"], "/stemed-jobs/"),
-    ("funding", "Funding and awards", ["funding", "awards"], "/stemed-funding/"),
-    ("deadlines", "Deadlines coming up", [], "/stemed-deadlines/"),
-    ("events", "Conferences and professional development", ["conferences", "pd"], "/stemed-conferences/"),
-    ("library", "New in the STEMEd+ Library", ["library"], "https://works.hcommons.org/collections/stemedplus/"),
-    ("lists", "Across the lists", ["lists"], "/stemed-groups/"),
-    ("articles", "New research", ["articles"], "/STEMEd-Digest/"),
-    ("community", "New on STEMEd+", ["sites", "grad", "people"], "/stemed-collaborators/"),
+    # id, part, title, the board for "more"
+    ("deadlines", "ahead", "Funding and award deadlines", "/stemed-deadlines/"),
+    ("jobs", "ahead", "Jobs", "/stemed-jobs/"),
+    ("events", "ahead", "Conferences and professional development", "/stemed-conferences/"),
+    ("happened", "back", "Conferences that took place", "/stemed-conferences/"),
+    ("library", "back", "New in the STEMEd+ Library", "https://works.hcommons.org/collections/stemedplus/"),
+    ("lists", "back", "Across the lists", "/stemed-groups/"),
+    ("articles", "back", "New research", "/STEMEd-Digest/"),
+    ("community", "back", "New on STEMEd+", "/stemed-collaborators/"),
 ]
 
 
@@ -70,35 +77,56 @@ def label(month: str) -> str:
 
 
 def _brief(i: dict) -> dict:
-    return {k: i[k] for k in ("s", "t", "u", "w", "x", "d", "a") if k in i}
+    return {k: i[k] for k in ("s", "t", "u", "w", "x", "d", "a", "due", "end") if k in i}
+
+
+def ahead_window(sent: dt.date) -> tuple:
+    """From the day the issue goes out to the end of the following month."""
+    nxt = (sent.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+    return sent, month_bounds(nxt.strftime("%Y-%m"))[1]
+
+
+def _months_label(a: dt.date, b: dt.date) -> str:
+    return a.strftime("%B") if a.month == b.month else f"{a.strftime('%B')} and {b.strftime('%B')}"
 
 
 def issue(items: list, month: str, sent: dt.date, sources: list = None) -> dict:
-    """The issue for month (YYYY-MM): items first seen in it, and deadlines in the DEADLINE_DAYS after sent."""
+    """The issue for month (YYYY-MM), sent on sent: what's coming up after sent, and what happened in month."""
     start, end = month_bounds(month)
+    a0, a1 = ahead_window(sent)
     pages = {s["id"]: s["page"] for s in sources or []}
-    new = [i for i in items if i.get("f") and start.isoformat() <= i["f"] <= end.isoformat()]
+    within = lambda d, lo, hi: bool(d) and lo.isoformat() <= d[:10] <= hi.isoformat()
+    new = [i for i in items if within(i.get("f") or "", start, end)]
+    by_date = lambda xs, k="w": sorted(xs, key=lambda i: (i.get(k) or "9999", i.get("t", "")))
+    picks = {
+        # Deadlines in the window; funding and awards new this month with no deadline come after, as "no deadline".
+        "deadlines": by_date(i for i in items if i.get("s") in ("funding", "awards") and within(i.get("w"), a0, a1))
+                     + [i for i in new if i.get("s") in ("funding", "awards") and not i.get("w")],
+        # Jobs closing in the window, then jobs posted this month with no deadline ("open until filled").
+        "jobs": by_date((i for i in items if i.get("s") == "jobs" and within(i.get("due"), a0, a1)), "due")
+                + [i for i in new if i.get("s") == "jobs" and not i.get("due")],
+        "events": by_date(i for i in items if i.get("s") in ("conferences", "pd") and within(i.get("w"), a0, a1)),
+        "happened": by_date(i for i in items if i.get("s") == "conferences" and within(i.get("w"), start, end)),
+        "library": sorted((i for i in new if i.get("s") == "library"), key=lambda i: i.get("f") or "", reverse=True),
+        "lists": sorted((i for i in new if i.get("s") == "lists"), key=lambda i: i.get("f") or "", reverse=True),
+        "articles": sorted((i for i in new if i.get("s") == "articles"), key=lambda i: i.get("f") or "", reverse=True),
+        "community": [i for i in new if i.get("s") in ("sites", "grad")],
+    }
     sections = []
-    for sid, title, srcs, board in SECTIONS:
-        if sid == "deadlines":
-            last = (sent + dt.timedelta(days=DEADLINE_DAYS)).isoformat()
-            picked = sorted((i for i in items if i.get("s") in ("funding", "awards", "pd")
-                             and sent.isoformat() <= (i.get("w") or "") <= last), key=lambda i: i["w"])
-        elif sid == "community":
-            picked = [i for i in new if i.get("s") in ("sites", "grad")]
-        else:
-            picked = sorted((i for i in new if i.get("s") in srcs), key=lambda i: i.get("f") or "", reverse=True)
-        cap = ARTICLE_LIMIT if sid == "articles" else LIMIT
-        sec = {"id": sid, "title": title, "items": [_brief(i) for i in picked[:cap]], "more": max(0, len(picked) - cap),
-               "board": board if board.startswith("http") else SITE + board}
+    for sid, part, title, board in SECTIONS:
+        picked = picks[sid]
+        cap = ARTICLE_LIMIT if sid == "articles" else HAPPENED_LIMIT if sid == "happened" else LIMIT
+        sec = {"id": sid, "part": part, "title": title, "items": [_brief(i) for i in picked[:cap]],
+               "more": max(0, len(picked) - cap), "board": board if board.startswith("http") else SITE + board}
         if sid == "community":
             people = [i for i in new if i.get("s") == "people"]
             sec["people"] = {"count": len(people), "some": [_brief(i) for i in people[:12]],
                              "page": pages.get("people", SITE + "/stemed-collaborators/")}
         sections.append(sec)
     return {"month": month, "label": label(month), "sent": sent.isoformat(),
-            "count": sum(len(s["items"]) + s["more"] for s in sections if s["id"] != "deadlines")
-            + sum(s.get("people", {}).get("count", 0) for s in sections),
+            "ahead": {"from": a0.isoformat(), "to": a1.isoformat(), "label": _months_label(a0, a1)},
+            "back": start.strftime("%B"),
+            "count": sum(len(s["items"]) + s["more"] for s in sections) + sections[-1]["people"]["count"],
             "sections": sections}
 
 
