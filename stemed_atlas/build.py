@@ -14,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import snapshot, sources, tagging
+from . import roundup, snapshot, sources, tagging
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://stemedplus.github.io/stemed-atlas/"
@@ -35,14 +35,18 @@ def _reader(from_dir):
     return sources.fetch
 
 
-def _previous(from_dir) -> dict:
-    """Items of the last published Atlas, by source, to fall back on."""
+def _published(from_dir, name: str) -> dict:
+    """A file from the last published Atlas (atlas.json, roundups.json), or {} if there isn't one."""
     try:
-        old = json.loads((Path(from_dir) / "atlas.json").read_text(encoding="utf-8")) if from_dir else sources.fetch("/stemed-atlas/atlas.json")
+        return json.loads((Path(from_dir) / name).read_text(encoding="utf-8")) if from_dir else sources.fetch("/stemed-atlas/" + name)
     except Exception:
         return {}
+
+
+def _previous(from_dir) -> dict:
+    """Items of the last published Atlas, by source, to fall back on."""
     by = {}
-    for it in old.get("items") or []:
+    for it in _published(from_dir, "atlas.json").get("items") or []:
         by.setdefault(it.get("s"), []).append(it)
     return by
 
@@ -68,6 +72,8 @@ def gather(from_dir=None, today: dt.date = None) -> tuple:
                 got = sources.library(read, digest_data)
             elif sid == "sites":
                 got = sources.sites(read)
+            elif sid == "lists":
+                got = sources.lists(read, today)
             elif sid == "articles":
                 got = [i for i in sources.digest(_cached(cache, read, path), today) if i["s"] == sid]
             else:
@@ -100,14 +106,27 @@ def atlas(items: list, status: list, now: dt.datetime = None) -> dict:
 
 
 def build(out: Path, from_dir=None, today: dt.date = None) -> dict:
+    today = today or dt.date.today()
     items, status = gather(from_dir, today)
+    last = _published(from_dir, "atlas.json")
+    roundup.first_seen(items, last.get("items") or [], today)
     data = atlas(items, status)
+    data["tracking_since"] = last.get("tracking_since") or today.isoformat()   # when first-seen dates began
     out.mkdir(parents=True, exist_ok=True)
     for f in (ROOT / "site").iterdir():
         if f.is_file():
             shutil.copyfile(f, out / f.name)
     (out / "atlas.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "snapshot.svg").write_text(snapshot.svg(data), encoding="utf-8")       # for the stemedplus.org home page
+    # The monthly roundup: last month's issue is added once and kept; the month so far is a preview.
+    old = _published(from_dir, "roundups.json")
+    issues, preview = roundup.update(old.get("issues") or {}, items, today, data["sources"], data["tracking_since"])
+    (out / "roundups.json").write_text(json.dumps({"generated": data["generated"], "page": SITE_URL + "roundup.html",
+                                                   "disciplines": [d["label"] for d in tagging.disciplines()],
+                                                   "preview": preview, "issues": issues},
+                                                  ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "roundup.xml").write_text(roundup.rss(issues, SITE_URL), encoding="utf-8")
+    print(f"Roundup: {len(issues)} issue(s); {preview['label']} so far has {preview['count']} new items")
     for s in status:
         print(f"{s['source']:12} {'ok ' if s['ok'] else 'OLD'} {s['items']:6} items" + ("" if s["ok"] else "  " + s["error"]))
     print(f"Wrote {len(items)} items to {out / 'atlas.json'}")

@@ -3,6 +3,10 @@
     {
       "file": "site/index.html",
       "current": "https://stemedplus.github.io/stemed-atlas/"
+    },
+    {
+      "file": "site/roundup.html",
+      "current": "https://stemedplus.github.io/stemed-atlas/"
     }
   ],
   "asset_dirs": [
