@@ -34,25 +34,41 @@ class FirstSeen(unittest.TestCase):
 class Issue(unittest.TestCase):
     def setUp(self):
         self.items = [
-            it("jobs", "Postdoc", "2027-01-10", "2026-12-05"), it("jobs", "Old job", "", "2026-11-28"),
-            it("funding", "NSF grant", "2027-01-20", "2026-12-02"), it("awards", "Teaching award", "2026-12-20", None),
-            it("funding", "Far deadline", "2027-06-01", None), it("conferences", "GSA", "2027-03-01", "2026-12-09"),
+            # Coming up for the December issue sent Jan 1 means January and February.
+            it("funding", "NSF grant", "2027-01-20", None), it("awards", "Teaching award", "2027-02-27", None),
+            it("funding", "December deadline", "2026-12-15", "2026-12-02"),            # already passed: not shown
+            it("funding", "March deadline", "2027-03-03", "2026-12-02"),               # after the window
+            it("funding", "Rolling fund", "", "2026-12-08"),                            # new, no deadline
+            it("jobs", "Postdoc", "2027-01-10", None, due="2027-01-10"),
+            it("jobs", "Open until filled", "2026-12-05", "2026-12-05"),               # w is the posting date
+            it("jobs", "Old posting", "2026-11-02", "2026-11-02"),
+            it("conferences", "GSA Section", "2027-02-10", None, end="2027-02-12"),
+            it("pd", "Summer institute", "2027-06-01", None),
+            it("conferences", "AGU", "2026-12-08", None, x="New Orleans, USA", end="2026-12-12"),   # took place
             it("library", "Dataset", "2026-12-01", "2026-12-01"), it("lists", "[Question] Clickers", "2026-12-04", "2026-12-04"),
             it("sites", "New lab", "", "2026-12-15"), it("people", "Ana", "", "2026-12-11"), it("people", "Old member", "", None),
         ] + [it("articles", f"Paper {n}", "2026-12-01", "2026-12-01") for n in range(13)]
 
-    def test_sections(self):
+    def test_coming_up_and_looking_back(self):
         iss = roundup.issue(self.items, "2026-12", D(2027, 1, 1))
         sec = {s["id"]: s for s in iss["sections"]}
-        self.assertEqual([i["t"] for i in sec["jobs"]["items"]], ["Postdoc"])                  # November's job is out
-        self.assertEqual([i["t"] for i in sec["funding"]["items"]], ["NSF grant"])
-        self.assertEqual([i["t"] for i in sec["deadlines"]["items"]], ["NSF grant"])                    # due in the 45 days after Jan 1
-        self.assertEqual([i["t"] for i in sec["events"]["items"]], ["GSA"])
-        self.assertEqual([i["t"] for i in sec["lists"]["items"]], ["[Question] Clickers"])
+        names = lambda k: [i["t"] for i in sec[k]["items"]]
+        self.assertEqual(iss["ahead"], {"from": "2027-01-01", "to": "2027-02-28", "label": "January and February"})
+        self.assertEqual(names("deadlines"), ["NSF grant", "Teaching award", "Rolling fund"])
+        self.assertEqual(names("jobs"), ["Postdoc", "Open until filled"])
+        self.assertEqual(names("events"), ["GSA Section"])
+        self.assertEqual(names("happened"), ["AGU"])
+        self.assertEqual(sec["happened"]["items"][0]["end"], "2026-12-12")
+        self.assertEqual(names("lists"), ["[Question] Clickers"])
         self.assertEqual((len(sec["articles"]["items"]), sec["articles"]["more"]), (10, 3))
-        self.assertEqual([i["t"] for i in sec["community"]["items"]], ["New lab"])
+        self.assertEqual(names("community"), ["New lab"])
         self.assertEqual(sec["community"]["people"]["count"], 1)
-        self.assertEqual(iss["label"], "December 2026")
+        self.assertEqual([s["part"] for s in iss["sections"]][:3], ["ahead"] * 3)
+
+    def test_preview_looks_ahead_from_today(self):
+        iss = roundup.issue(self.items, "2026-12", D(2026, 12, 3))
+        self.assertEqual(iss["ahead"]["label"], "December and January")
+        self.assertIn("December deadline", [i["t"] for i in iss["sections"][0]["items"]])
 
     def test_archive_keeps_issues_and_skips_months_before_tracking(self):
         archive, preview = roundup.update({}, self.items, D(2026, 12, 3), tracking_since="2026-12-03")

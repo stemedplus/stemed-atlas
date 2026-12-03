@@ -33,10 +33,14 @@ Listings with no discipline, or tagged for all fields, sit in the **Across field
 
 **https://stemedplus.github.io/stemed-atlas/roundup.html**
 
-Each month's issue gathers what's new across STEMEd+ for an email to every member (posted to the all-members
-list). Sections: Jobs · Funding and awards · Deadlines coming up (the 45 days after the issue) · Conferences and
-professional development · New in the STEMEd+ Library · Across the lists (new threads in public STEMEd+ lists) ·
-New research (from the Digest) · New on STEMEd+ (new sites, graduate programs, and members).
+Each month's issue goes to every member (posted to the all-members list). It has two parts:
+
+- **Coming up**, the two months after the issue goes out (the December issue, sent January 1, covers January and
+  February): funding and award deadlines (plus new funding with no deadline), jobs closing (plus new jobs open
+  until filled), and conferences and professional development starting.
+- **Looking back** at the issue's month: a one-line summary of conferences that took place, new in the STEMEd+
+  Library, new threads across the lists, new research (from the Digest), and new sites, graduate programs, and
+  members.
 
 - **What's new.** Every item carries `f`, the day the Atlas first saw it, kept from day to day in `atlas.json`.
   On the first run, items with an "added" date of their own (Library deposits, articles, list threads, members)

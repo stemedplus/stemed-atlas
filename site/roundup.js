@@ -28,17 +28,27 @@
     return issue.sections.map(function (s) {
       var items = s.items.filter(fits);
       var people = s.people && !field ? s.people : null;
-      return {id: s.id, title: s.title, items: items, more: field ? 0 : s.more, board: s.board, people: people};
+      return {id: s.id, part: s.part, title: s.title, items: items, more: field ? 0 : s.more, board: s.board, people: people};
     }).filter(function (s) { return s.items.length || s.more || (s.people && s.people.count); });
   }
-  // What follows an item's title: where it's from, and its date.
+  function span(a, b) {
+    if (!b || b === a) return day(a);
+    var A = new Date(a + "T12:00:00Z"), B = new Date(b + "T12:00:00Z");
+    return A.getUTCMonth() === B.getUTCMonth() && A.getUTCFullYear() === B.getUTCFullYear()
+      ? A.toLocaleDateString("en-US", {month: "short", day: "numeric"}) + "–" + B.getUTCDate() + ", " + B.getUTCFullYear()
+      : day(a) + " – " + day(b);
+  }
+  // What follows an item's title: where it's from, and the date that matters for its section.
   function detail(s, i) {
     var bits = [];
     if (i.x) bits.push(i.x);
-    if (i.w && s.id === "deadlines") bits.push("due " + day(i.w));
-    else if (i.w && (s.id === "jobs" || s.id === "funding")) bits.push("deadline " + day(i.w));
-    else if (i.w && s.id === "events") bits.push(day(i.w));
+    if (s.id === "deadlines") bits.push(i.w ? "due " + day(i.w) : "no deadline");
+    else if (s.id === "jobs") bits.push(i.due ? "apply by " + day(i.due) : "open until filled");
+    else if ((s.id === "events" || s.id === "happened") && i.w) bits.push(span(i.w, i.end));
     return bits.join(" · ");
+  }
+  function partTitle(issue, part) {
+    return part === "ahead" ? "Coming up in " + issue.ahead.label : "Looking back at " + issue.back;
   }
   function title(issue) { return "STEMEd+ Roundup: " + issue.label + (issue.preview ? " (so far)" : "") + (field ? " · " + field : ""); }
 
@@ -47,14 +57,24 @@
     box.innerHTML = "";
     box.appendChild(el("h2", null, title(issue)));
     box.appendChild(el("p", {"class": "sub"}, issue.preview
-      ? "This month so far. The full issue is ready on the 1st of next month."
+      ? "This month so far. The full issue is ready on the 1st of next month, looking ahead to the two months after."
       : "Ready " + day(issue.sent) + "."));
-    var secs = view(issue);
+    var secs = view(issue), lastPart = "";
     if (!secs.length) box.appendChild(el("p", {"class": "empty"}, "Nothing new here yet" + (field ? " in " + field : "") + "."));
     secs.forEach(function (s) {
+      if (s.part !== lastPart) { box.appendChild(el("h2", {"class": "part"}, partTitle(issue, s.part))); lastPart = s.part; }
       var sec = el("section", {"class": "sec"});
       sec.appendChild(el("h3", null, s.title));
-      if (s.items.length) {
+      if (s.id === "happened") {
+        var line = el("p");
+        s.items.forEach(function (i, k) {
+          if (k) line.appendChild(document.createTextNode("; "));
+          line.appendChild(el("a", {href: i.u}, i.t));
+          var d = detail(s, i); if (d) line.appendChild(document.createTextNode(" (" + d + ")"));
+        });
+        line.appendChild(document.createTextNode("."));
+        sec.appendChild(line);
+      } else if (s.items.length) {
         var ul = el("ul");
         s.items.forEach(function (i) {
           var li = el("li"); li.appendChild(el("a", {href: i.u}, i.t));
@@ -87,8 +107,14 @@
   function asText() {
     var issue = current(), out = [title(issue), ""];
     var note = $("note").value.trim(); if (note) out.push(note, "");
+    var lastPart = "";
     view(issue).forEach(function (s) {
+      if (s.part !== lastPart) { var pt = partTitle(issue, s.part); out.push(pt, new Array(pt.length + 1).join("="), ""); lastPart = s.part; }
       out.push(s.title, new Array(s.title.length + 1).join("-"));   // underlined; uppercase would spoil "STEMEd+"
+      if (s.id === "happened") {
+        out.push(s.items.map(function (i) { var d = detail(s, i); return i.t + (d ? " (" + d + ")" : ""); }).join("; ") + ".");
+        s.items = [];
+      }
       s.items.forEach(function (i) { var d = detail(s, i); out.push("- " + i.t + (d ? " — " + d : ""), "  " + i.u); });
       if (s.people && s.people.count) out.push("- " + s.people.count + " new member" + (s.people.count === 1 ? "" : "s")
         + (s.people.some.length ? ", including " + s.people.some.map(function (m) { return m.t; }).join(", ") : "") + ". Meet them: " + s.people.page);
@@ -101,7 +127,14 @@
   function asHtml() {
     var issue = current(), h = "<h2>" + esc(title(issue)) + "</h2>";
     var note = $("note").value.trim(); if (note) h += "<p>" + esc(note).replace(/\n/g, "<br>") + "</p>";
+    var lastPart = "";
     view(issue).forEach(function (s) {
+      if (s.part !== lastPart) { h += "<h2>" + esc(partTitle(issue, s.part)) + "</h2>"; lastPart = s.part; }
+      if (s.id === "happened") {
+        h += "<h3>" + esc(s.title) + "</h3><p>" + s.items.map(function (i) { var d = detail(s, i);
+          return '<a href="' + esc(i.u) + '">' + esc(i.t) + "</a>" + (d ? " (" + esc(d) + ")" : ""); }).join("; ") + ".</p>";
+        return;
+      }
       h += "<h3>" + esc(s.title) + "</h3><ul>";
       s.items.forEach(function (i) { var d = detail(s, i); h += '<li><a href="' + esc(i.u) + '">' + esc(i.t) + "</a>" + (d ? " — " + esc(d) : "") + "</li>"; });
       if (s.people && s.people.count) h += "<li>" + s.people.count + " new member" + (s.people.count === 1 ? "" : "s")
