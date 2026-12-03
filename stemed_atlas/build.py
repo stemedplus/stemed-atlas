@@ -14,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import roundup, sources, tagging
+from . import roundup, snapshot, sources, tagging
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://stemedplus.github.io/stemed-atlas/"
@@ -117,6 +117,7 @@ def build(out: Path, from_dir=None, today: dt.date = None) -> dict:
         if f.is_file():
             shutil.copyfile(f, out / f.name)
     (out / "atlas.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "snapshot.svg").write_text(snapshot.svg(data), encoding="utf-8")       # for the stemedplus.org home page
     # The monthly roundup: last month's issue is added once and kept; the month so far is a preview.
     old = _published(from_dir, "roundups.json")
     issues, preview = roundup.update(old.get("issues") or {}, items, today, data["sources"], data["tracking_since"])
