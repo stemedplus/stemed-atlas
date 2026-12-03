@@ -19,6 +19,9 @@
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
   .hero h1 { margin: 0 0 6px; color: var(--ink); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
   .hero p { margin: 0; font-size: 18px; max-width: 760px; }
+  .getit { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin: 22px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 14px; background: var(--pale); }
+  .getit div { flex: 1 1 380px; }
+  .getit .btn { display: inline-flex; align-items: center; text-decoration: none; }
   .tools { display: grid; gap: 14px; margin: 22px 0 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
   .lbl { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
   select, textarea { font: inherit; font-size: 15px; border: 1px solid #7f977f; border-radius: 10px; padding: 8px 12px; color: var(--ink); background: #fff; }
@@ -53,6 +56,10 @@
   <p>Each month: the deadlines, jobs, and events coming up in the next two months, and a look back at the month just past: conferences that took place, new work in the Library, list posts, new research, and new members. Each issue goes to every STEMEd+ member by email.</p>
 </div></header>
 <main class="wrap" id="main">
+  <div class="getit">
+    <div><strong>Get it by email.</strong> Join the STEMEd+ members list and each issue comes to your inbox, about once a month. Sign in first, then press <b>Join Group</b>.</div>
+    <a class="btn" href="https://stemedplus.org/stemed-groups/stemed-commons-discussion-group/">Join the members list</a>
+  </div>
   <div class="tools">
     <div><label class="lbl" for="month">Issue</label><select id="month"></select></div>
     <div><span class="lbl" id="field-l">Field</span><div class="chips" id="fields" role="group" aria-labelledby="field-l"></div>
