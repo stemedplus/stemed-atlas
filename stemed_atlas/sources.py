@@ -28,14 +28,15 @@ SOURCES = [
     ("conferences", "Conferences", "/stemed-conferences/conferences.json", "/stemed-conferences/"),
     ("grad", "Graduate programs", "/stem-ed-research-programs/programs.json", "/stem-ed-research-programs/"),
     ("sites", "Sites", "sites:stemedplus.org", "/stemed-start-here/sites/"),
-    ("lists", "List posts", "lists:stemedplus.org", "/stemed-groups/"),
+    ("lists", "List posts", "lists:stemedplus.org", "/stemed-lists/"),
 ]
 ARTICLE_DAYS = 30   # new articles: published in the last 30 days
 LIST_DAYS = 120     # list posts: new threads started in the last 120 days
 
 # STEMEd+ Lists: new threads in public STEMEd+ lists (groups), from stemedplus.org's activity stream. The lists
-# themselves come from the Groups board; private lists are never read.
-LISTS_BOARD = "/stemed-groups/groups.json"
+# themselves come from the Lists board; private lists are never read.
+LISTS_BOARD = "/stemed-lists/groups.json"
+OLD_LISTS_BOARD = "/stemed-groups/groups.json"     # the Lists board's address before it moved
 ACTIVITY_API = "https://stemedplus.org/wp-json/buddypress/v1/activity"
 
 
@@ -245,7 +246,11 @@ def _anchor_texts(markup: str) -> list:
 def lists(get, today: dt.date) -> list:
     """New threads in public STEMEd+ lists, from the last LIST_DAYS days."""
     out, cutoff = [], (today - dt.timedelta(days=LIST_DAYS)).isoformat()
-    for g in (get(LISTS_BOARD).get("groups") or []):
+    try:
+        board = get(LISTS_BOARD)
+    except Exception:
+        board = get(OLD_LISTS_BOARD)
+    for g in (board.get("groups") or []):
         if g.get("status") != "public" or not g.get("id"):
             continue
         try:
