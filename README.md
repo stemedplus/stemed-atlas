@@ -24,7 +24,7 @@ show (comma-separated source ids), joined with `&`.
 | Awards | `stemed-awards/awards.json` | Disciplines from the board; topics from "recognizes", then title and summary |
 | Conferences | `stemed-conferences/conferences.json` | Disciplines from the board; topics from name and series summary |
 | Graduate programs | `stem-ed-research-programs/programs.json` | Disciplines from the board; all are Assessment, evaluation, and education research |
-| List posts | New threads in public STEMEd+ lists from the last 120 days: the lists from the Groups board (`groups.json`), their threads from stemedplus.org's activity stream. Private lists are never read | The list's disciplines, plus disciplines and topics from the thread's title and text |
+| List posts | New threads in public STEMEd+ lists from the last 120 days: the lists from the Lists board (`stemed-lists/groups.json`), their threads from stemedplus.org's activity stream. Private lists are never read | The list's disciplines, plus disciplines and topics from the thread's title and text |
 | Sites | STEMEd+ Sites, from stemedplus.org's public site list (BuddyPress API); the main site, template sites, and a few demo sites are left out | From each site's name, tagline, and page and post titles and summaries (WordPress API); a few sites have fixed disciplines (`SITE_DISCIPLINES`) |
 
 Listings with no discipline, or tagged for all fields, sit in the **Across fields** row.
