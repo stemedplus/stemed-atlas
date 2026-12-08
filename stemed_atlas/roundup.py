@@ -37,10 +37,12 @@ SECTIONS = [
     ("deadlines", "ahead", "Funding and award deadlines", "/stemed-deadlines/"),
     ("jobs", "ahead", "Jobs", "/stemed-jobs/"),
     ("events", "ahead", "Conferences and professional development", "/stemed-conferences/"),
+    ("talks", "ahead", "Talks and seminars", "/stemed-talks/"),
     ("happened", "back", "Conferences that took place", "/stemed-conferences/"),
     ("library", "back", "New in the STEMEd+ Library", "https://works.hcommons.org/collections/stemedplus/"),
     ("lists", "back", "Across the lists", "/stemed-lists/"),
     ("articles", "back", "New research", "/STEMEd-Digest/"),
+    ("projects", "back", "Newly funded projects", "/stemed-funded-projects/"),
     ("community", "back", "New on STEMEd+", "/stemed-collaborators/"),
 ]
 
@@ -106,11 +108,14 @@ def issue(items: list, month: str, sent: dt.date, sources: list = None) -> dict:
         "jobs": by_date((i for i in items if i.get("s") == "jobs" and within(i.get("due"), a0, a1)), "due")
                 + [i for i in new if i.get("s") == "jobs" and not i.get("due")],
         "events": by_date(i for i in items if i.get("s") in ("conferences", "pd") and within(i.get("w"), a0, a1)),
+        "talks": by_date(i for i in items if i.get("s") == "talks" and within(i.get("w"), a0, a1)),
+        "projects": sorted((i for i in items if i.get("s") == "projects" and within(i.get("w"), start, end)),
+                           key=lambda i: i.get("w") or "", reverse=True),
         "happened": by_date(i for i in items if i.get("s") == "conferences" and within(i.get("w"), start, end)),
         "library": sorted((i for i in new if i.get("s") == "library"), key=lambda i: i.get("f") or "", reverse=True),
         "lists": sorted((i for i in new if i.get("s") == "lists"), key=lambda i: i.get("f") or "", reverse=True),
         "articles": sorted((i for i in new if i.get("s") == "articles"), key=lambda i: i.get("f") or "", reverse=True),
-        "community": [i for i in new if i.get("s") in ("sites", "grad")],
+        "community": [i for i in new if i.get("s") in ("sites", "grad", "tools")],
     }
     sections = []
     for sid, part, title, board in SECTIONS:

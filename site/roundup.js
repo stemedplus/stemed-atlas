@@ -45,6 +45,8 @@
     if (s.id === "deadlines") bits.push(i.w ? "due " + day(i.w) : "no deadline");
     else if (s.id === "jobs") bits.push(i.due ? "apply by " + day(i.due) : "open until filled");
     else if ((s.id === "events" || s.id === "happened") && i.w) bits.push(span(i.w, i.end));
+    else if (s.id === "talks" && i.w) bits.push(day(i.w));
+    else if (s.id === "projects" && i.w) bits.push("started " + day(i.w));
     return bits.join(" · ");
   }
   function partTitle(issue, part) {

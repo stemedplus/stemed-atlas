@@ -27,11 +27,15 @@ SOURCES = [
     ("awards", "Awards", "/stemed-awards/awards.json", "/stemed-awards/"),
     ("conferences", "Conferences", "/stemed-conferences/conferences.json", "/stemed-conferences/"),
     ("grad", "Graduate programs", "/stem-ed-research-programs/programs.json", "/stem-ed-research-programs/"),
+    ("talks", "Talks", "/stemed-talks/talks.json", "/stemed-talks/"),
+    ("projects", "New funded projects", "/stemed-funded-projects/projects.json", "/stemed-funded-projects/"),
+    ("tools", "Digital tools", "/stemed-digital-tools/tools.json", "/stemed-digital-tools/"),
     ("sites", "Sites", "sites:stemedplus.org", "/stemed-start-here/sites/"),
     ("lists", "List posts", "lists:stemedplus.org", "/stemed-lists/"),
 ]
 ARTICLE_DAYS = 30   # new articles: published in the last 30 days
 LIST_DAYS = 120     # list posts: new threads started in the last 120 days
+PROJECT_DAYS = 365  # funded projects: awards that started in the last year (the board holds every award since 2015)
 
 # STEMEd+ Lists: new threads in public STEMEd+ lists (groups), from stemedplus.org's activity stream. The lists
 # themselves come from the Lists board; private lists are never read.
@@ -163,6 +167,33 @@ def grad(data: dict) -> list:
             for i in data.get("programs") or []]
 
 
+def talks(data: dict) -> list:
+    out = []
+    for i in data.get("items") or []:
+        names = ", ".join(_s(sp.get("name")) for sp in i.get("speakers") or [] if sp.get("name"))
+        item = _item("talks", i.get("title"), i.get("recording") or i.get("page"), i.get("start"),
+                     names or i.get("series_name") or i.get("host"), i.get("disciplines") or [],
+                     text=" ".join(_s(i.get(k)) for k in ("title", "summary")))
+        if i.get("kind"):
+            item["k"] = _s(i["kind"])
+        out.append(item)
+    return out
+
+
+def projects(data: dict, today: dt.date) -> list:
+    since = (today - dt.timedelta(days=PROJECT_DAYS)).isoformat()
+    return [_item("projects", i.get("title"), i.get("url"), i.get("start"),
+                  " · ".join(x for x in (_s(i.get("institution")), _s(i.get("agency"))) if x),
+                  i.get("disciplines") or [], text=" ".join(_s(i.get(k)) for k in ("title", "summary")))
+            for i in data.get("items") or [] if str(i.get("start") or "") >= since]
+
+
+def tools(data: dict) -> list:
+    return [_item("tools", i.get("title"), i.get("url"), "", i.get("maker"), i.get("disciplines") or [],
+                  i.get("all_fields"), " ".join(_s(i.get(k)) for k in ("title", "summary")))
+            for i in data.get("items") or []]
+
+
 def _clean(v) -> str:
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", _s(v) if not isinstance(v, dict) or "rendered" not in v else v["rendered"])).split())
 
@@ -272,4 +303,4 @@ def lists(get, today: dt.date) -> list:
 
 
 READERS = {"people": people, "funding": funding, "jobs": jobs, "pd": pd, "awards": awards,
-           "conferences": conferences, "grad": grad}
+           "conferences": conferences, "grad": grad, "talks": talks, "tools": tools}

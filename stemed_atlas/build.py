@@ -74,6 +74,8 @@ def gather(from_dir=None, today: dt.date = None) -> tuple:
                 got = sources.sites(read)
             elif sid == "lists":
                 got = sources.lists(read, today)
+            elif sid == "projects":
+                got = sources.projects(_cached(cache, read, path), today)
             elif sid == "articles":
                 got = [i for i in sources.digest(_cached(cache, read, path), today) if i["s"] == sid]
             else:

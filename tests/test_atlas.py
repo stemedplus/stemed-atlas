@@ -50,7 +50,17 @@ class BuildTests(unittest.TestCase):
 
     def test_every_source_is_read(self):
         self.assertTrue(all(s["ok"] for s in self.status), self.status)
-        self.assertEqual(sorted(self.by), ["articles", "awards", "conferences", "funding", "grad", "jobs", "library", "lists", "pd", "people", "sites"])
+        self.assertEqual(sorted(self.by), ["articles", "awards", "conferences", "funding", "grad", "jobs", "library", "lists", "pd", "people", "projects", "sites", "talks", "tools"])
+
+    def test_talks_projects_and_tools(self):
+        talks = {t["t"]: t for t in self.by["talks"]}
+        self.assertEqual(talks["Student reasoning about energy in physics labs"]["x"], "Ana Geo")
+        self.assertEqual(talks["Student reasoning about energy in physics labs"]["w"], "2026-12-10")
+        self.assertEqual(talks["Defense: Fieldwork and geoscience identity"]["u"], "https://youtu.be/x")   # the recording when there is one
+        self.assertEqual(talks["Defense: Fieldwork and geoscience identity"]["k"], "graduate defense")
+        self.assertEqual([p["t"] for p in self.by["projects"]], ["Course-based research in introductory chemistry"])   # the 2019 one is too old
+        self.assertEqual(self.by["projects"][0]["x"], "State University · NSF")
+        self.assertEqual(self.by["tools"][0]["d"], ["Chemistry", "Physics"])
 
     def test_list_posts_are_new_threads_in_public_lists(self):
         posts = self.by["lists"]

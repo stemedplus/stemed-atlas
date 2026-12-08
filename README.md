@@ -24,6 +24,9 @@ show (comma-separated source ids), joined with `&`.
 | Awards | `stemed-awards/awards.json` | Disciplines from the board; topics from "recognizes", then title and summary |
 | Conferences | `stemed-conferences/conferences.json` | Disciplines from the board; topics from name and series summary |
 | Graduate programs | `stem-ed-research-programs/programs.json` | Disciplines from the board; all are Assessment, evaluation, and education research |
+| Talks | `stemed-talks/talks.json` | Every talk on the board, upcoming and recorded; disciplines from the board; topics from title and abstract |
+| New funded projects | `stemed-funded-projects/projects.json` | Awards that started in the last year (`PROJECT_DAYS`); the board itself holds every award since 2015 |
+| Digital tools | `stemed-digital-tools/tools.json` | Disciplines from the board (none means every field); topics from name and summary |
 | List posts | New threads in public STEMEd+ lists from the last 120 days: the lists from the Lists board (`stemed-lists/groups.json`), their threads from stemedplus.org's activity stream. Private lists are never read | The list's disciplines, plus disciplines and topics from the thread's title and text |
 | Sites | STEMEd+ Sites, from stemedplus.org's public site list (BuddyPress API); the main site, template sites, and a few demo sites are left out | From each site's name, tagline, and page and post titles and summaries (WordPress API); a few sites have fixed disciplines (`SITE_DISCIPLINES`) |
 
@@ -37,9 +40,9 @@ Each month's issue goes to every member (posted to the all-members list). It has
 
 - **Coming up**, the two months after the issue goes out (the December issue, sent January 1, covers January and
   February): funding and award deadlines (plus new funding with no deadline), jobs closing (plus new jobs open
-  until filled), and conferences and professional development starting.
+  until filled), conferences and professional development starting, and talks and seminars.
 - **Looking back** at the issue's month: a one-line summary of conferences that took place, new in the STEMEd+
-  Library, new threads across the lists, new research (from the Digest), and new sites, graduate programs, and
+  Library, new threads across the lists, new research (from the Digest), newly funded projects, and new sites, graduate programs, digital tools, and
   members.
 
 - **What's new.** Every item carries `f`, the day the Atlas first saw it, kept from day to day in `atlas.json`.
