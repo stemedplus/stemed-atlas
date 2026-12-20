@@ -19,7 +19,7 @@ UA = "STEMEd+ Atlas (https://github.com/stemedplus/stemed-atlas)"
 # id, label shown on the page, data file, the board's own page
 SOURCES = [
     ("people", "People", "/stemed-collaborators/collaborators.json", "/stemed-collaborators/"),
-    ("library", "Library", "works:stemedplus", "https://works.hcommons.org/collections/stemedplus/"),
+    ("library", "Library", "works:stemedplus", "https://stemedplus.github.io/stemed-library/"),
     ("articles", "New articles", "/STEMEd-Digest/items.json", "/STEMEd-Digest/"),
     ("funding", "Funding", "/stemed-funding/opportunities.json", "/stemed-funding/"),
     ("jobs", "Jobs", "/stemed-jobs/board.json", "/stemed-jobs/"),

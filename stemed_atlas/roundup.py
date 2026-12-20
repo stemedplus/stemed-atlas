@@ -39,7 +39,7 @@ SECTIONS = [
     ("events", "ahead", "Conferences and professional development", "/stemed-conferences/"),
     ("talks", "ahead", "Talks and seminars", "/stemed-talks/"),
     ("happened", "back", "Conferences that took place", "/stemed-conferences/"),
-    ("library", "back", "New in the STEMEd+ Library", "https://works.hcommons.org/collections/stemedplus/"),
+    ("library", "back", "New in the STEMEd+ Library", "https://stemedplus.github.io/stemed-library/"),
     ("lists", "back", "Across the lists", "/stemed-lists/"),
     ("articles", "back", "New research", "/STEMEd-Digest/"),
     ("projects", "back", "Newly funded projects", "/stemed-funded-projects/"),
